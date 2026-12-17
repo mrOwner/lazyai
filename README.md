@@ -121,9 +121,19 @@ lazyai completions bash > ~/.local/share/bash-completion/completions/lazyai
 - The [`claude`](https://code.claude.com) CLI in `PATH`, logged in.
 - Remote Control and `/voice` need a claude.ai login (Pro, Max, Team or Enterprise). API keys, Bedrock and Vertex do not support them.
 - On macOS, microphone access for `/voice` belongs to your terminal app. Grant it in System Settings → Privacy & Security → Microphone.
-- Optional:
-  - `gh` / `glab` for exact MR/PR links;
-  - `kitty` with `allow_remote_control yes` for kitty tabs.
+- Optional, each only for its feature. Without them lazyai still runs; the feature shows an error or falls back.
+
+| Tool | Used for | Without it |
+|---|---|---|
+| `git` | `o` / `O`: open the repository or MR/PR in the browser | both keys report an error |
+| `gh` (GitHub) / `glab` (GitLab) | `O`: open the MR/PR of the current branch directly | `O` opens the MR/PR search for the branch |
+| `nvim` | `e`: open the project in Neovim | the editor does not start |
+| `code` | `e`: open the project in VS Code. In VS Code run "Shell Command: Install 'code' command in PATH" | the editor does not start |
+| `macism` (macOS) / `xkb-switch` (Linux, X11) | `[keyboard_layout]`: switch the keyboard layout | the layout is not switched; the error is shown once |
+
+Terminal editors open in a new tab of the detected terminal: tmux, WezTerm, Ghostty, iTerm2 and Terminal.app need nothing more. kitty needs `allow_remote_control yes` in `kitty.conf`.
+
+The clipboard, desktop notifications and the browser use the system and need no tools.
 
 ## Configuration
 
