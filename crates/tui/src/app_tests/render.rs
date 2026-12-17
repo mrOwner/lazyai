@@ -68,6 +68,16 @@ fn project_icons_follow_the_session_status() {
     assert!(line_with(&screen(&mut h), " alpha").contains("? alpha"));
 
     h.hook("stop", "s-new");
+    let buffer = render(&mut h);
+    let icon = (0..HEIGHT)
+        .flat_map(|y| (0..WIDTH).map(move |x| (x, y)))
+        .find(|&(x, y)| buffer[(x, y)].symbol() == "✓")
+        .unwrap();
+    assert_eq!(buffer[icon].fg, ratatui::style::Color::Green);
+    let border = buffer[(0, 0)].style();
+    assert_eq!(border.fg, Some(ratatui::style::Color::Green));
+    assert!(border.add_modifier.contains(ratatui::style::Modifier::BOLD));
+    assert_eq!(buffer[(0, HEIGHT - 2)].fg, ratatui::style::Color::DarkGray);
     let done = screen(&mut h);
     assert!(line_with(&done, " alpha").contains("✓ alpha"));
     assert!(line_with(&done, "new talk").contains("✓"));
@@ -151,6 +161,18 @@ fn status_bar_shows_key_hints_then_messages() {
             .unwrap()
             .contains("open the session first")
     );
+
+    h.app.flash = None;
+    h.open_new_talk();
+    let session = screen(&mut h);
+    let last = session.lines().last().unwrap();
+    assert!(last.contains("ctrl+space copy mode"));
+    assert!(!last.contains("y yank"));
+    h.press("ctrl+space");
+    let copy = screen(&mut h);
+    let last = copy.lines().last().unwrap();
+    assert!(last.contains("y yank"));
+    assert!(!last.contains("copy mode"));
 }
 
 #[test]

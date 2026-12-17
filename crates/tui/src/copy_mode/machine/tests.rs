@@ -233,6 +233,28 @@ fn exclusive_motions_end_before_the_target_even_across_lines() {
         ),
         Effect::Yank("baz".into())
     );
+
+    let mut into_indented = mode_at(&["foo", "  bar"], Pos::new(0, 0));
+    assert_eq!(
+        feed_all(
+            &mut into_indented,
+            &[Token::Yank, Token::Motion(Motion::WordForward)]
+        ),
+        Effect::Yank("foo".into())
+    );
+
+    let mut past_indentation = mode_at(&["foo", "  bar baz"], Pos::new(0, 0));
+    assert_eq!(
+        feed_all(
+            &mut past_indentation,
+            &[
+                Token::Yank,
+                Token::Count(2),
+                Token::Motion(Motion::WordForward)
+            ]
+        ),
+        Effect::Yank("foo\n  bar".into())
+    );
 }
 
 #[test]

@@ -178,6 +178,10 @@ fn words_at_the_edges_of_the_line() {
         text(&lines, Pos::new(0, 9), ObjectKind::Word, Scope::Inner),
         None
     );
+    assert_eq!(
+        text(&["foo"], Pos::new(0, 1), ObjectKind::Word, Scope::Around).as_deref(),
+        Some("foo")
+    );
 }
 
 #[test]

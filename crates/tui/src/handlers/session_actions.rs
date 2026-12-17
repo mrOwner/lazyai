@@ -18,6 +18,31 @@ impl App {
         });
     }
 
+    pub(crate) fn close_session(&mut self) {
+        let Some(entry) = self.sessions.selected().cloned() else {
+            return;
+        };
+        let session = entry.session;
+        let origin = self.services.sessions.origin(&session).cloned();
+        let was_active = self.active_process().is_some()
+            && self.active_process() == self.services.sessions.process(&session);
+        match self.services.sessions.close(&session) {
+            Ok(true) => {
+                if let Some(origin) = origin {
+                    self.services.status.forget(&origin);
+                }
+                if was_active {
+                    self.active = None;
+                    self.copy = None;
+                }
+                self.reload_sessions();
+                self.info(format!("closed \"{}\"; enter resumes it", session.title));
+            }
+            Ok(false) => self.info(format!("\"{}\" is not running", session.title)),
+            Err(error) => self.error(error),
+        }
+    }
+
     pub(crate) fn toggle_remote_control(&mut self) {
         let Some(session) = self.remote_control_target() else {
             self.error("no running session to switch remote control for");

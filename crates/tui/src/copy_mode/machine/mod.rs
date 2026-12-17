@@ -295,7 +295,7 @@ impl CopyMode {
         if start == end {
             return None;
         }
-        let end = if end.col == 0 && end.row > start.row {
+        let end = if end.row > start.row && end.col <= self.grid.indentation(end.row) {
             Pos::new(
                 end.row - 1,
                 self.grid.row_len(end.row - 1).saturating_sub(1),

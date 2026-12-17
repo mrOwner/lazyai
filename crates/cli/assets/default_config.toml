@@ -113,6 +113,7 @@
 # select = "enter"
 # new_session = "a"
 # delete_session = "d"
+# close_session = "c"
 # attention_filter = "f"
 
 [keys.session]

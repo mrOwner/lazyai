@@ -210,6 +210,26 @@ fn delete_kills_a_running_session_and_removes_it_from_the_provider() {
 }
 
 #[test]
+fn close_kills_a_running_session_but_keeps_it_listed() {
+    let mut f = fixture();
+    let session = f.service.list(&project("/w/app")).unwrap()[0]
+        .session
+        .clone();
+    let process = f.service.open(&session, SIZE).unwrap();
+
+    assert!(f.service.close(&session).unwrap());
+
+    assert_eq!(f.host.killed(), [process]);
+    assert!(f.alpha.deleted().is_empty());
+    assert_eq!(f.service.process(&session), None);
+    let listed = f.service.list(&project("/w/app")).unwrap();
+    assert_eq!(listed[0].session.id, session.id);
+    assert!(!listed[0].running);
+    assert!(!f.service.close(&session).unwrap());
+    assert_eq!(f.host.killed(), [process]);
+}
+
+#[test]
 fn delete_of_a_stopped_session_kills_nothing() {
     let mut f = fixture();
     let session = f.service.list(&project("/w/app")).unwrap()[0]

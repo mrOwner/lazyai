@@ -260,6 +260,7 @@ mod tests {
         assert_eq!(run(&lines, Pos::new(0, 5), Motion::Bottom), Pos::new(1, 0));
         assert_eq!(run(&lines, Pos::new(1, 0), Motion::Top), Pos::new(0, 2));
         assert_eq!(run(&["abc"], Pos::new(0, 2), Motion::Right), Pos::new(0, 2));
+        assert_eq!(run(&["abc"], Pos::new(0, 1), Motion::Right), Pos::new(0, 2));
     }
 
     fn column(rows: usize) -> Vec<String> {

@@ -31,7 +31,7 @@ Today lazyai runs [Claude Code](https://code.claude.com). The architecture lets 
   | `?` | needs your input |
 
   Press `f` to toggle the attention filter, which shows only projects that are done or need input.
-- **Sessions:** list, resume, create and delete Claude Code sessions of the selected project. Running sessions keep working in the background while you switch between them.
+- **Sessions:** list, resume, create, close and delete Claude Code sessions of the selected project. Running sessions keep working in the background while you switch between them.
 - **Embedded Claude Code.** Claude runs in a real pseudo terminal inside the right pane, so every Claude feature works, including slash commands, permission prompts and `/voice` dictation.
 - **Copy mode** (`ctrl+space`), for reading and copying the transcript like in vim:
   - motions and scrolling;
@@ -227,6 +227,7 @@ Default bindings:
 | `enter` | open session |
 | `a` | new session |
 | `d` | delete session |
+| `c` | close a running session (frees memory, keeps the transcript; `enter` resumes it) |
 | `/` | search |
 
 **session** (typing into Claude). All keys go to Claude except these:

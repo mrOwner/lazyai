@@ -97,8 +97,7 @@ fn pick_pair(pairs: &[(usize, usize)], col: usize) -> Option<(usize, usize)> {
     pairs
         .iter()
         .copied()
-        .filter(|&(open, close)| open <= col && col <= close)
-        .min_by_key(|&(open, close)| close - open)
+        .find(|&(open, close)| open <= col && col <= close)
         .or_else(|| pairs.iter().copied().find(|&(open, _)| open > col))
 }
 

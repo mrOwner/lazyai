@@ -96,6 +96,7 @@ mod tests {
             status("Notification", &typed("idle_prompt")),
             Some(AgentStatus::Idle)
         );
+        assert_eq!(status("Notification", &typed("auth_success")), None);
         assert_eq!(
             status(
                 "Notification",

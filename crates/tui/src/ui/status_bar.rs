@@ -78,6 +78,7 @@ fn hints(context: Context) -> &'static [(Action, &'static str)] {
             (Action::Select, "open"),
             (Action::NewSession, "new"),
             (Action::DeleteSession, "delete"),
+            (Action::CloseSession, "close"),
             (Action::AttentionFilter, "needs-you"),
             (Action::Search, "search"),
             (Action::RemoteControl, "remote"),

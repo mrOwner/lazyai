@@ -28,6 +28,7 @@ pub const DEFAULTS: &[(Context, &str, &[&str])] = &[
     (Context::Sessions, "select", &["enter"]),
     (Context::Sessions, "new_session", &["a"]),
     (Context::Sessions, "delete_session", &["d"]),
+    (Context::Sessions, "close_session", &["c"]),
     (Context::Sessions, "attention_filter", &["f"]),
     (Context::Session, "copy_mode", &["ctrl+space"]),
     (Context::Session, "toggle_terminal", &["ctrl+/"]),

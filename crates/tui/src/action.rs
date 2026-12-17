@@ -27,6 +27,7 @@ named_enum! {
         OpenMergeRequest => "open_merge_request",
         NewSession => "new_session",
         DeleteSession => "delete_session",
+        CloseSession => "close_session",
         CopyMode => "copy_mode",
         ToggleTerminal => "toggle_terminal",
         Confirm => "confirm",

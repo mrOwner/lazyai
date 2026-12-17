@@ -1,6 +1,6 @@
-use domain::SessionId;
 use domain::ports::InputModes;
 use domain::ports::LaunchMode;
+use domain::{AgentStatus, SessionId};
 
 use crate::app::Focus;
 
@@ -131,6 +131,42 @@ fn delete_asks_and_removes_the_session_only_on_yes() {
     assert_eq!(h.provider.deleted(), [SessionId::new("s-new")]);
     assert_eq!(h.session_titles(), ["old talk"]);
     assert!(h.app.popup.is_none());
+}
+
+#[test]
+fn closing_the_active_session_kills_it_but_keeps_the_transcript() {
+    let mut h = harness();
+    let process = h.open_new_talk();
+    h.hook("start", "s-new");
+    h.press("ctrl+space q");
+
+    h.press("c");
+
+    assert_eq!(h.host.killed(), [process]);
+    assert!(h.provider.deleted().is_empty());
+    assert!(h.app.active.is_none());
+    assert!(h.app.popup.is_none());
+    assert_eq!(h.session_titles().len(), 2);
+    assert_eq!(
+        h.app.services.status.status(&SessionId::new("s-new")),
+        AgentStatus::Idle
+    );
+
+    h.press("c");
+    assert_eq!(h.host.killed(), [process]);
+}
+
+#[test]
+fn closing_a_background_session_keeps_the_shown_one() {
+    let mut h = harness();
+    let background = h.open_new_talk();
+    h.press("ctrl+space q j enter");
+    let shown = h.active_process();
+
+    h.press("ctrl+space q k c");
+
+    assert_eq!(h.host.killed(), [background]);
+    assert_eq!(h.active_process(), shown);
 }
 
 #[test]

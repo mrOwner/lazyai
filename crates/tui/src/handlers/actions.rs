@@ -36,6 +36,7 @@ impl App {
             Action::OpenMergeRequest => self.open_repository(true),
             Action::NewSession => self.new_session(),
             Action::DeleteSession => self.confirm_delete_session(),
+            Action::CloseSession => self.close_session(),
             Action::CopyMode => self.enter_copy_mode(),
             Action::ToggleTerminal => self.toggle_terminal(),
             Action::Confirm
@@ -62,9 +63,6 @@ impl App {
         if matches!(focus, Focus::Projects | Focus::Sessions) {
             self.left_focus = focus;
             self.copy = None;
-        }
-        if focus == Focus::Terminal && !self.terminal_open {
-            return;
         }
         self.focus = focus;
         if focus == Focus::Session

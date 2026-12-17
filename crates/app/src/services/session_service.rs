@@ -150,11 +150,19 @@ impl SessionService {
             .map(|r| &r.session)
     }
 
+    /// Stops the session's process and keeps its transcript, so it can be resumed.
+    /// Returns whether a process was running.
+    pub fn close(&mut self, session: &Session) -> Result<bool> {
+        let Some(process) = self.process(session) else {
+            return Ok(false);
+        };
+        self.host.kill(process)?;
+        self.forget(process);
+        Ok(true)
+    }
+
     pub fn delete(&mut self, session: &Session) -> Result<()> {
-        if let Some(process) = self.process(session) {
-            self.host.kill(process)?;
-            self.forget(process);
-        }
+        self.close(session)?;
         self.registry
             .get(&session.provider)?
             .sessions()
