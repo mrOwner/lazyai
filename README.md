@@ -21,6 +21,7 @@ Today lazyai runs [Claude Code](https://code.claude.com). The architecture lets 
 
 ## Features
 
+- **Git branch** of each project next to its name, refreshed every two seconds.
 - **Projects** with live agent status. Each project shows the status of its sessions:
 
   | Icon | Status |
@@ -126,6 +127,7 @@ lazyai completions bash > ~/.local/share/bash-completion/completions/lazyai
 | Tool | Used for | Without it |
 |---|---|---|
 | `git` | `o` / `O`: open the repository or MR/PR in the browser | both keys report an error |
+| `lazygit` | `g`: the git UI of the project | the key reports an error |
 | `gh` (GitHub) / `glab` (GitLab) | `O`: open the MR/PR of the current branch directly | `O` opens the MR/PR search for the branch |
 | `nvim` | `e`: open the project in Neovim | the editor does not start |
 | `code` | `e`: open the project in VS Code. In VS Code run "Shell Command: Install 'code' command in PATH" | the editor does not start |
@@ -212,6 +214,7 @@ Default bindings:
 |---|---|
 | `h` / `l`, `tab` | switch between the projects and sessions lists (the session pane opens only with `enter` on a session) |
 | `j` / `k` | move down / up |
+| `home` / `G` | first / last item |
 | `1` / `2` / `3` | focus projects / sessions / session |
 | `?` | help |
 | `q` | quit |
@@ -228,6 +231,7 @@ Default bindings:
 | `e` | open in editor |
 | `o` | open repository in browser |
 | `O` | open merge / pull request |
+| `g` | open lazygit of the project full screen (`[git_ui]` in the config); quitting it returns to lazyai |
 | `enter` | go to sessions |
 
 **sessions**

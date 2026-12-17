@@ -45,7 +45,8 @@ fn panes_show_projects_sessions_and_a_placeholder() {
     assert!(text.contains("[1] Projects"));
     assert!(text.contains("[2] Sessions"));
     assert!(text.contains("[3] Session"));
-    assert!(line_with(&text, "alpha").contains("○ alpha"));
+    assert!(line_with(&text, "alpha").contains("○ alpha  main"));
+    assert!(!line_with(&text, "beta").contains("main"));
     assert!(text.contains("new talk"));
     assert!(text.contains("No running session."));
 }

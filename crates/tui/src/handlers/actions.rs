@@ -33,6 +33,7 @@ impl App {
             Action::OpenEditor => self.choose_editor(),
             Action::OpenRepository => self.open_repository(false),
             Action::OpenMergeRequest => self.open_repository(true),
+            Action::OpenGitUi => self.open_git_ui(),
             Action::NewSession => self.new_session(),
             Action::DeleteSession => self.confirm_delete_session(),
             Action::CloseSession => self.close_session(),

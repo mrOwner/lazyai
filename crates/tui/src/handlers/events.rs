@@ -5,6 +5,8 @@ use ratatui::crossterm::event::{Event, KeyEventKind};
 use crate::app::{App, Focus};
 use crate::event::UiEvent;
 
+const BRANCH_REFRESH_TICKS: usize = 16;
+
 impl App {
     pub(crate) fn handle(&mut self, event: UiEvent) {
         match event {
@@ -14,6 +16,7 @@ impl App {
             UiEvent::Terminal(Event::Paste(text)) => self.handle_paste(&text),
             UiEvent::Terminal(Event::FocusGained) => {
                 self.app_focused = true;
+                self.refresh_branches();
                 if let Some(id) = self.session_on_screen().cloned() {
                     self.services.status.acknowledge(&id);
                     self.refresh_attention_filters();
@@ -23,7 +26,12 @@ impl App {
             UiEvent::Terminal(_) => {}
             UiEvent::Process(event) => self.handle_process_event(event),
             UiEvent::Hook(message) => self.handle_hook(&message),
-            UiEvent::Tick => self.tick = self.tick.wrapping_add(1),
+            UiEvent::Tick => {
+                self.tick = self.tick.wrapping_add(1);
+                if self.tick.is_multiple_of(BRANCH_REFRESH_TICKS) {
+                    self.refresh_branches();
+                }
+            }
         }
         self.sync_keyboard_layout();
     }

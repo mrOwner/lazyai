@@ -33,6 +33,7 @@ fn commented_out_file_parses_to_the_defaults() {
     assert_eq!(config.notifications, Config::default().notifications);
     assert_eq!(config.theme, Config::default().theme);
     assert_eq!(config.keyboard_layout, Config::default().keyboard_layout);
+    assert_eq!(config.git_ui, Config::default().git_ui);
 }
 
 #[test]

@@ -210,8 +210,8 @@ mod tests {
         let keymap = Keymap::defaults();
 
         assert_eq!(
-            keymap.action_keys(Context::Global, Action::MoveTop),
-            ["g g", "home"]
+            keymap.action_keys(Context::Global, Action::MoveDown),
+            ["j", "down"]
         );
         assert_eq!(
             keymap.action_keys(Context::Projects, Action::AddProject),

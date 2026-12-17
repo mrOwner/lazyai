@@ -5,6 +5,7 @@ pub mod config_loader;
 pub mod editors;
 pub mod fs_directories;
 pub mod git_forge;
+pub mod git_head;
 pub mod ipc;
 pub mod keyboard_layout;
 pub mod notifier;

@@ -7,6 +7,7 @@ pub struct EditorService {
     launcher: Arc<dyn EditorLauncher>,
     editors: Vec<EditorSpec>,
     default: String,
+    git_ui: Option<EditorSpec>,
 }
 
 impl EditorService {
@@ -19,7 +20,21 @@ impl EditorService {
             launcher,
             editors,
             default,
+            git_ui: None,
         }
+    }
+
+    pub fn with_git_ui(mut self, git_ui: EditorSpec) -> Self {
+        self.git_ui = Some(git_ui);
+        self
+    }
+
+    pub fn open_git_ui(&self, project: &Project) -> Result<EditorLaunch> {
+        let git_ui = self
+            .git_ui
+            .as_ref()
+            .ok_or_else(|| DomainError::External("no git UI configured".into()))?;
+        self.launcher.launch(git_ui, &project.path)
     }
 
     /// Editor names, the default one first.
@@ -97,5 +112,22 @@ mod tests {
 
         assert!(service.open("emacs", &project).is_err());
         assert!(launcher.launched().is_empty());
+    }
+
+    #[test]
+    fn git_ui_opens_in_the_project_only_when_configured() {
+        let (launcher, service) = service("nvim");
+        let project = Project::from_path(PathBuf::from("/w/app"));
+        assert!(service.open_git_ui(&project).is_err());
+        assert!(launcher.launched().is_empty());
+
+        let service = service.with_git_ui(spec("lazygit", EditorPlacement::Embedded));
+        let launch = service.open_git_ui(&project).unwrap();
+
+        assert_eq!(
+            launcher.launched(),
+            [("lazygit".to_string(), PathBuf::from("/w/app"))]
+        );
+        assert!(matches!(launch, EditorLaunch::Embedded(_)));
     }
 }

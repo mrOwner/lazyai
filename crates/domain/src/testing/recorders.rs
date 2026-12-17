@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use crate::ports::{
-    Clipboard, Directories, EditorLaunch, EditorLauncher, EditorSpec, KeyboardLayout, Notifier,
-    ProjectRepository, RepositoryBrowser, UrlOpener,
+    BranchReader, Clipboard, Directories, EditorLaunch, EditorLauncher, EditorSpec, KeyboardLayout,
+    Notifier, ProjectRepository, RepositoryBrowser, UrlOpener,
 };
 use crate::{CommandSpec, DomainError, Project, Result};
 
@@ -187,5 +187,21 @@ impl KeyboardLayout for RecordingLayout {
         *lock(&self.current) = id.into();
         lock(&self.selected).push(id.into());
         Ok(())
+    }
+}
+
+/// Branches set by the test, per project path.
+#[derive(Default)]
+pub struct FixedBranches(Mutex<std::collections::HashMap<PathBuf, String>>);
+
+impl FixedBranches {
+    pub fn set(&self, path: &str, branch: &str) {
+        lock(&self.0).insert(PathBuf::from(path), branch.into());
+    }
+}
+
+impl BranchReader for FixedBranches {
+    fn branch(&self, path: &Path) -> Option<String> {
+        lock(&self.0).get(path).cloned()
     }
 }

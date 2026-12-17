@@ -1,3 +1,4 @@
+mod branches;
 mod copy;
 mod harness;
 mod hooks;

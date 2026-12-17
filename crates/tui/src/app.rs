@@ -4,7 +4,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use app::services::SessionEntry;
-use domain::{ProcessId, Project, Session, TermSize};
+use domain::{ProcessId, Project, ProjectId, Session, TermSize};
 use ratatui::crossterm::event::{
     self, DisableBracketedPaste, DisableFocusChange, EnableBracketedPaste, EnableFocusChange,
     KeyEvent, KeyboardEnhancementFlags, PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
@@ -73,6 +73,7 @@ pub struct App {
     pub(crate) tick: usize,
     pub(crate) areas: Areas,
     pub(crate) sizes: std::collections::HashMap<ProcessId, TermSize>,
+    pub(crate) branches: std::collections::HashMap<ProjectId, String>,
     pub(crate) quit: bool,
 }
 
@@ -166,6 +167,7 @@ impl App {
             tick: 0,
             areas: Areas::default(),
             sizes: std::collections::HashMap::new(),
+            branches: std::collections::HashMap::new(),
             quit: false,
         }
     }

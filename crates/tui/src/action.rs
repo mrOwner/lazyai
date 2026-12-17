@@ -25,6 +25,7 @@ named_enum! {
         OpenEditor => "open_editor",
         OpenRepository => "open_repository",
         OpenMergeRequest => "open_merge_request",
+        OpenGitUi => "open_git_ui",
         NewSession => "new_session",
         DeleteSession => "delete_session",
         CloseSession => "close_session",

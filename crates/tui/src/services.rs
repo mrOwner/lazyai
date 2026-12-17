@@ -4,7 +4,7 @@ use app::services::{
     EditorService, LayoutService, NotificationService, ProjectService, SessionService,
     ShellService, StatusTracker,
 };
-use domain::ports::{Clipboard, ProcessHost, RepositoryBrowser};
+use domain::ports::{BranchReader, Clipboard, ProcessHost, RepositoryBrowser};
 
 /// Everything the UI can ask the application to do, wired by the composition root.
 pub struct Services {
@@ -17,5 +17,6 @@ pub struct Services {
     pub layout: LayoutService,
     pub browser: Arc<dyn RepositoryBrowser>,
     pub clipboard: Arc<dyn Clipboard>,
+    pub branches: Arc<dyn BranchReader>,
     pub host: Arc<dyn ProcessHost>,
 }

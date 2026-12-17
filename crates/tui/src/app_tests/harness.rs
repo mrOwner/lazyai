@@ -9,7 +9,7 @@ use app::services::{
 };
 use domain::ports::{EditorPlacement, EditorSpec};
 use domain::testing::{
-    FakeEditorLauncher, FakeHost, FakeProvider, IdentityDirectories, MemoryProjects,
+    FakeEditorLauncher, FakeHost, FakeProvider, FixedBranches, IdentityDirectories, MemoryProjects,
     RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier,
 };
 use domain::{CommandSpec, HookMessage, ProcessEvent, ProcessId, ProviderId};
@@ -34,6 +34,7 @@ pub struct Harness {
     pub browser: Arc<RecordingBrowser>,
     pub editors: Arc<FakeEditorLauncher>,
     pub layout: Arc<RecordingLayout>,
+    pub branches: Arc<FixedBranches>,
 }
 
 pub fn harness() -> Harness {
@@ -52,6 +53,8 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
     let browser = Arc::new(RecordingBrowser::default());
     let editor_launcher = Arc::new(FakeEditorLauncher::default());
     let layout = Arc::new(RecordingLayout::starting_on("ru"));
+    let branches = Arc::new(FixedBranches::default());
+    branches.set(ALPHA, "main");
     let mut registry = ProviderRegistry::default();
     registry.register(provider.clone());
     let services = Services {
@@ -63,10 +66,12 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         shells: ShellService::new(host.clone(), CommandSpec::new("/bin/sh")),
         status: StatusTracker::new(registry),
         notifications: NotificationService::new(notifier.clone(), NotificationsConfig::default()),
-        editors: EditorService::new(editor_launcher.clone(), editors, "nvim".into()),
+        editors: EditorService::new(editor_launcher.clone(), editors, "nvim".into())
+            .with_git_ui(Config::default().git_ui_spec()),
         layout: LayoutService::new(Some(layout.clone()), "en".into()),
         browser: browser.clone(),
         clipboard: clipboard.clone(),
+        branches: branches.clone(),
         host: host.clone(),
     };
     let theme = Theme::from_config(&Default::default()).unwrap_or_else(|e| panic!("{e:?}"));
@@ -86,6 +91,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         browser,
         editors: editor_launcher,
         layout,
+        branches,
     }
 }
 

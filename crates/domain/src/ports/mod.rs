@@ -1,4 +1,5 @@
 mod ai_provider;
+mod branch_reader;
 mod clipboard;
 mod directories;
 mod editor_launcher;
@@ -13,6 +14,7 @@ pub use ai_provider::{
     AiProvider, HookBridge, HookInterpreter, LaunchMode, LaunchRequest, RemoteControl,
     SessionLauncher, SessionRepository, StatusUpdate,
 };
+pub use branch_reader::BranchReader;
 pub use clipboard::Clipboard;
 pub use directories::Directories;
 pub use editor_launcher::{EditorLaunch, EditorLauncher, EditorPlacement, EditorSpec};

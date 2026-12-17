@@ -16,6 +16,7 @@ use infra::config_loader::load_config;
 use infra::editors::TerminalEditorLauncher;
 use infra::fs_directories::FsDirectories;
 use infra::git_forge::GitRepositoryBrowser;
+use infra::git_head::GitHeadReader;
 use infra::ipc::HookServer;
 use infra::keyboard_layout::CommandKeyboardLayout;
 use infra::notifier::DesktopNotifier;
@@ -104,13 +105,15 @@ fn services(
             Arc::new(TerminalEditorLauncher::from_env(config.launchers.clone())),
             config.editor_specs(),
             config.editor.default.clone(),
-        ),
+        )
+        .with_git_ui(config.git_ui_spec()),
         layout: keyboard_layout(&config.keyboard_layout),
         browser: Arc::new(GitRepositoryBrowser::new(
             opener,
             config.forge.hosts.clone(),
         )),
         clipboard: Arc::new(SystemClipboard::new()),
+        branches: Arc::new(GitHeadReader),
         host,
     }
 }

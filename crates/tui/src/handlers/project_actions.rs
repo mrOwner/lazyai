@@ -1,3 +1,4 @@
+use domain::Project;
 use domain::ports::EditorLaunch;
 
 use crate::app::{App, Focus};
@@ -46,7 +47,20 @@ impl App {
         let Some(project) = self.selected_project().cloned() else {
             return;
         };
-        match self.services.editors.open(name, &project) {
+        let launch = self.services.editors.open(name, &project);
+        self.show_launch(launch, &project, name);
+    }
+
+    pub(crate) fn open_git_ui(&mut self) {
+        let Some(project) = self.selected_project().cloned() else {
+            return;
+        };
+        let launch = self.services.editors.open_git_ui(&project);
+        self.show_launch(launch, &project, "the git UI");
+    }
+
+    fn show_launch(&mut self, launch: domain::Result<EditorLaunch>, project: &Project, name: &str) {
+        match launch {
             Ok(EditorLaunch::Detached) => self.info(format!("opened {} in {name}", project.name)),
             Ok(EditorLaunch::Embedded(spec)) => {
                 match self.services.host.spawn(&spec, self.full_size()) {

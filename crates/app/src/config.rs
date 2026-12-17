@@ -14,6 +14,7 @@ pub struct Config {
     pub terminal: TerminalConfig,
     pub editor: EditorChoice,
     pub editors: BTreeMap<String, EditorConfig>,
+    pub git_ui: GitUiConfig,
     pub launchers: BTreeMap<String, LauncherConfig>,
     pub forge: ForgeConfig,
     pub theme: ThemeConfig,
@@ -127,6 +128,33 @@ pub enum OpenIn {
     Embedded,
 }
 
+/// The git UI opened with `g`: a terminal program, lazygit by default.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct GitUiConfig {
+    pub command: Vec<String>,
+    pub open_in: OpenIn,
+}
+
+impl Default for GitUiConfig {
+    fn default() -> Self {
+        Self {
+            command: vec!["lazygit".into(), "-p".into(), "{path}".into()],
+            open_in: OpenIn::Embedded,
+        }
+    }
+}
+
+impl OpenIn {
+    fn placement(self) -> EditorPlacement {
+        match self {
+            OpenIn::Tab => EditorPlacement::Tab,
+            OpenIn::Window => EditorPlacement::Window,
+            OpenIn::Embedded => EditorPlacement::Embedded,
+        }
+    }
+}
+
 /// Commands that open a program in a new tab or window of a terminal emulator.
 /// `{cmd}` expands to the program and its arguments, `{cwd}` to the project path.
 #[derive(Debug, Clone, Default, Deserialize, PartialEq)]
@@ -209,13 +237,23 @@ impl Config {
                 name,
                 command: editor.command,
                 terminal: editor.terminal,
-                placement: match editor.open_in {
-                    OpenIn::Tab => EditorPlacement::Tab,
-                    OpenIn::Window => EditorPlacement::Window,
-                    OpenIn::Embedded => EditorPlacement::Embedded,
-                },
+                placement: editor.open_in.placement(),
             })
             .collect()
+    }
+
+    pub fn git_ui_spec(&self) -> EditorSpec {
+        EditorSpec {
+            name: self
+                .git_ui
+                .command
+                .first()
+                .cloned()
+                .unwrap_or_else(|| "git UI".into()),
+            command: self.git_ui.command.clone(),
+            terminal: true,
+            placement: self.git_ui.open_in.placement(),
+        }
     }
 
     pub fn provider(&self, id: &str) -> ProviderConfig {
@@ -295,6 +333,21 @@ mod tests {
         assert!(nvim.terminal);
         assert_eq!(nvim.placement, EditorPlacement::Tab);
         assert_eq!(nvim.command, ["nvim", "{path}"]);
+    }
+
+    #[test]
+    fn git_ui_is_embedded_lazygit_unless_configured() {
+        let lazygit = Config::default().git_ui_spec();
+        assert_eq!(lazygit.name, "lazygit");
+        assert_eq!(lazygit.command, ["lazygit", "-p", "{path}"]);
+        assert_eq!(lazygit.placement, EditorPlacement::Embedded);
+        assert!(lazygit.terminal);
+
+        let gitui = parse("[git_ui]\ncommand = [\"gitui\", \"-d\", \"{path}\"]\nopen_in = \"tab\"")
+            .git_ui_spec();
+        assert_eq!(gitui.name, "gitui");
+        assert_eq!(gitui.placement, EditorPlacement::Tab);
+        assert_eq!(parse("[git_ui]\ncommand = []").git_ui_spec().name, "git UI");
     }
 
     #[test]

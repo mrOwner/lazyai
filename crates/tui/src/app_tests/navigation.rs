@@ -25,7 +25,7 @@ fn moving_between_projects_reloads_their_sessions() {
 }
 
 #[test]
-fn list_moves_stop_at_the_edges_and_jump_with_g_g_and_shift_g() {
+fn list_moves_stop_at_the_edges_and_jump_with_home_and_shift_g() {
     let mut h = harness();
 
     h.press("k");
@@ -34,22 +34,27 @@ fn list_moves_stop_at_the_edges_and_jump_with_g_g_and_shift_g() {
     assert_eq!(h.selected_project(), "beta");
     h.press("j");
     assert_eq!(h.selected_project(), "beta");
-    h.press("g g");
+    h.press("home");
     assert_eq!(h.selected_project(), "alpha");
 }
 
 #[test]
-fn a_single_g_waits_for_the_rest_of_the_sequence() {
+fn g_opens_lazygit_of_the_selected_project_full_screen() {
     let mut h = harness();
-    h.press("G");
+    h.press("j");
 
     h.press("g");
-    assert_eq!(h.selected_project(), "beta");
-    assert_eq!(h.app.pending.len(), 1);
 
-    h.press("x");
-    assert!(h.app.pending.is_empty());
-    assert_eq!(h.selected_project(), "beta");
+    assert_eq!(
+        h.editors.launched(),
+        [("lazygit".to_string(), std::path::PathBuf::from("/w/beta"))]
+    );
+    let (process, spec, _) = h.host.spawned().remove(0);
+    assert_eq!(spec.program, "lazygit");
+    assert_eq!(h.app.embedded, Some(process));
+    h.press("q");
+    assert_eq!(h.host.written(process), b"q".to_vec());
+    assert!(!h.app.quit);
 }
 
 #[test]

@@ -19,6 +19,13 @@ pub fn draw_projects(frame: &mut Frame, area: Rect, app: &App) {
                 status_icon(status, app.tick, &app.theme),
                 Span::raw(" "),
                 Span::raw(project.name.clone()),
+                Span::styled(
+                    app.branches
+                        .get(&project.id)
+                        .map(|branch| format!("  {branch}"))
+                        .unwrap_or_default(),
+                    Style::default().fg(app.theme.idle),
+                ),
             ]))
         })
         .collect();

@@ -37,7 +37,17 @@ impl App {
             Err(error) => self.error(error),
         }
         self.refilter_projects();
+        self.refresh_branches();
         self.reload_sessions();
+    }
+
+    pub(crate) fn refresh_branches(&mut self) {
+        self.branches = self
+            .projects
+            .all()
+            .iter()
+            .filter_map(|p| Some((p.id.clone(), self.services.branches.branch(&p.path)?)))
+            .collect();
     }
 
     pub(crate) fn reload_sessions(&mut self) {

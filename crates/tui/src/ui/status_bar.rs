@@ -55,6 +55,7 @@ fn hint_context(context: Context, action: Action) -> Context {
         | Action::OpenEditor
         | Action::OpenRepository
         | Action::OpenMergeRequest
+        | Action::OpenGitUi
         | Action::RemoteControl
         | Action::Quit => Context::Global,
         _ => context,
@@ -71,6 +72,7 @@ fn hints(context: Context) -> &'static [(Action, &'static str)] {
             (Action::OpenEditor, "editor"),
             (Action::OpenRepository, "repo"),
             (Action::OpenMergeRequest, "MR/PR"),
+            (Action::OpenGitUi, "lazygit"),
             (Action::RemoteControl, "remote"),
             (Action::Help, "help"),
             (Action::Quit, "quit"),
