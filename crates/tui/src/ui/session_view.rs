@@ -23,7 +23,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     } else {
         title.push(Span::raw("Session "));
     }
-    if let Some(view) = &app.copy {
+    if let Some(view) = app.copy_in(Focus::Session) {
         title.push(Span::styled(
             format!(" {} ", view.machine.status_line()),
             Style::default()
@@ -48,7 +48,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     };
     app.fit(process, content);
 
-    if let Some(view) = app.copy.as_mut() {
+    if let Some(view) = app.copy.as_mut().filter(|view| view.pane == Focus::Session) {
         view.machine.resize(content.height as usize);
         copy_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
         return;

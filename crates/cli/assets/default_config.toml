@@ -6,19 +6,25 @@
 # of future versions.
 
 [general]
+# Provider used for new sessions (a); one of the [providers.*] below.
 # default_provider = "claude"
 
 [sessions]
 # Start every new session with Claude Code remote control enabled (needs a claude.ai login).
 # remote_control_on_create = false
 
-# AI providers. `command` defaults to the provider name on $PATH.
+# AI providers.
+# command: the program to run, a name on $PATH or a full path; defaults to the provider name.
+# args: extra arguments for every launch, e.g. ["--model", "opus"].
 # [providers.claude]
 # command = "claude"
 # args = []
 
 [notifications]
 # Desktop notifications when a session you are not looking at finishes or asks a question.
+# enabled: master switch.
+# on_done: notify when a session finishes its turn.
+# on_question: notify when a session waits for a permission or an answer.
 # enabled = true
 # on_done = true
 # on_question = true
@@ -31,7 +37,9 @@
 # Editor used when only one is configured, and listed first in the picker.
 # default = "nvim"
 
-# Editors. `{path}` is the project directory.
+# Editors, opened with e. `{path}` is the project directory.
+# command: argv of the editor.
+# terminal: true for editors that run inside a terminal (nvim, helix), false for GUI ones.
 # open_in: "tab" or "window" of your terminal emulator (detected automatically:
 # tmux, kitty, WezTerm, Ghostty, iTerm2, Terminal.app, Alacritty), or "embedded"
 # to run the editor full screen inside lazyai.
@@ -61,16 +69,31 @@
 
 [theme]
 # Colors: names (green, darkgray, ...), "#rrggbb" or a 0-255 palette index.
-# active_border = "green"
-# inactive_border = "darkgray"
-# selected_bg = "#3b4252"
-# in_progress = "yellow"
-# done = "green"
-# idle = "darkgray"
-# needs_input = "magenta"
-# copy_cursor = "yellow"
-# selection = "#4c566a"
-# hint = "#ebcb8b"
+# active_border = "green"        # border of the focused pane
+# inactive_border = "darkgray"   # border of the other panes
+# selected_bg = "#3b4252"        # selected row in the lists
+# in_progress = "yellow"         # status icon: working
+# done = "green"                 # status icon: finished its turn
+# idle = "darkgray"              # status icon: idle, and placeholder texts
+# needs_input = "magenta"        # status icon: asks a question
+# copy_cursor = "yellow"         # cursor and mode line of copy mode
+# selection = "#4c566a"          # visual selection in copy mode
+# hint = "#ebcb8b"               # hint labels and keys in the status bar
+
+[keyboard_layout]
+# Switches the system keyboard layout: `english` while keys are commands (lists,
+# copy mode, terminal, popups), and back to the layout you typed with whenever
+# you type to the AI again. Needs a tool that reads and selects the layout:
+#   macOS: macism (brew install laishulu/homebrew/macism); ids like
+#          com.apple.keylayout.ABC, com.apple.keylayout.Russian
+#   X11:   xkb-switch; current_command = ["xkb-switch", "-p"],
+#          select_command = ["xkb-switch", "-s", "{layout}"], english = "us"
+# current_command prints the id of the selected layout; {layout} in
+# select_command is the id to select.
+# enabled = false
+# english = "com.apple.keylayout.ABC"
+# current_command = ["macism"]
+# select_command = ["macism", "{layout}"]
 
 # Key bindings, per context. A value is one key, a sequence ("g g") or a list of
 # alternatives. Modifiers: ctrl+, alt+, shift+. Named keys: enter, esc, tab,
@@ -119,9 +142,12 @@
 [keys.session]
 # copy_mode = "ctrl+space"
 # toggle_terminal = "ctrl+/"
+# help = "f1"
 
 [keys.terminal]
 # toggle_terminal = "ctrl+/"
+# copy_mode = "ctrl+space"
+# help = "f1"
 
 [keys.popup]
 # confirm = "enter"

@@ -25,6 +25,19 @@ impl App {
             UiEvent::Hook(message) => self.handle_hook(&message),
             UiEvent::Tick => self.tick = self.tick.wrapping_add(1),
         }
+        self.sync_keyboard_layout();
+    }
+
+    fn sync_keyboard_layout(&mut self) {
+        let typing = self.embedded.is_none()
+            && self.popup.is_none()
+            && self.search.is_none()
+            && self.focus == Focus::Session
+            && !self.copying()
+            && self.active_process().is_some();
+        if let Err(error) = self.services.layout.set_typing(typing) {
+            self.error(error);
+        }
     }
 
     fn handle_hook(&mut self, message: &HookMessage) {
@@ -120,8 +133,9 @@ impl App {
         }
         let target = match self.focus {
             _ if self.embedded.is_some() => self.embedded,
+            _ if self.copying() => None,
             Focus::Terminal => self.terminal_process(),
-            Focus::Session if self.copy.is_none() => self.active_process(),
+            Focus::Session => self.active_process(),
             _ => None,
         };
         if let Some(process) = target {

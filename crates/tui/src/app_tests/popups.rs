@@ -134,3 +134,27 @@ fn o_and_shift_o_open_the_selected_projects_repository_and_merge_request() {
 
     assert_eq!(h.browser.opened(), ["repo:/w/beta", "mr:/w/beta"]);
 }
+
+#[test]
+fn f1_shows_help_for_the_session_and_for_copy_mode() {
+    let mut h = harness();
+    let claude = h.open_new_talk();
+
+    h.press("f1");
+    assert!(matches!(
+        h.app.popup,
+        Some(crate::popup::Popup::Help {
+            context: crate::keymap::Context::Session,
+            ..
+        })
+    ));
+    h.press("esc ctrl+space f1");
+    assert!(matches!(
+        h.app.popup,
+        Some(crate::popup::Popup::Help {
+            context: crate::keymap::Context::Copy,
+            ..
+        })
+    ));
+    assert!(h.host.written(claude).is_empty());
+}

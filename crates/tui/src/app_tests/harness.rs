@@ -4,12 +4,13 @@ use std::sync::Arc;
 use app::ProviderRegistry;
 use app::config::{Config, NotificationsConfig};
 use app::services::{
-    EditorService, NotificationService, ProjectService, SessionService, ShellService, StatusTracker,
+    EditorService, LayoutService, NotificationService, ProjectService, SessionService,
+    ShellService, StatusTracker,
 };
 use domain::ports::{EditorPlacement, EditorSpec};
 use domain::testing::{
     FakeEditorLauncher, FakeHost, FakeProvider, IdentityDirectories, MemoryProjects,
-    RecordingBrowser, RecordingClipboard, RecordingNotifier,
+    RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier,
 };
 use domain::{CommandSpec, HookMessage, ProcessEvent, ProcessId, ProviderId};
 use ratatui::crossterm::event::{Event, KeyEvent, KeyModifiers};
@@ -32,6 +33,7 @@ pub struct Harness {
     pub clipboard: Arc<RecordingClipboard>,
     pub browser: Arc<RecordingBrowser>,
     pub editors: Arc<FakeEditorLauncher>,
+    pub layout: Arc<RecordingLayout>,
 }
 
 pub fn harness() -> Harness {
@@ -49,6 +51,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
     let clipboard = Arc::new(RecordingClipboard::default());
     let browser = Arc::new(RecordingBrowser::default());
     let editor_launcher = Arc::new(FakeEditorLauncher::default());
+    let layout = Arc::new(RecordingLayout::starting_on("ru"));
     let mut registry = ProviderRegistry::default();
     registry.register(provider.clone());
     let services = Services {
@@ -61,6 +64,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         status: StatusTracker::new(registry),
         notifications: NotificationService::new(notifier.clone(), NotificationsConfig::default()),
         editors: EditorService::new(editor_launcher.clone(), editors, "nvim".into()),
+        layout: LayoutService::new(Some(layout.clone()), "en".into()),
         browser: browser.clone(),
         clipboard: clipboard.clone(),
         host: host.clone(),
@@ -81,6 +85,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         clipboard,
         browser,
         editors: editor_launcher,
+        layout,
     }
 }
 

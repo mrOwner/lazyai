@@ -32,6 +32,7 @@ fn commented_out_file_parses_to_the_defaults() {
     assert_eq!(config.general, Config::default().general);
     assert_eq!(config.notifications, Config::default().notifications);
     assert_eq!(config.theme, Config::default().theme);
+    assert_eq!(config.keyboard_layout, Config::default().keyboard_layout);
 }
 
 #[test]

@@ -17,6 +17,7 @@ pub struct Config {
     pub launchers: BTreeMap<String, LauncherConfig>,
     pub forge: ForgeConfig,
     pub theme: ThemeConfig,
+    pub keyboard_layout: KeyboardLayoutConfig,
     pub keys: BTreeMap<String, BTreeMap<String, KeyBinding>>,
 }
 
@@ -45,6 +46,28 @@ pub struct SessionsConfig {
 pub struct ProviderConfig {
     pub command: Option<String>,
     pub args: Vec<String>,
+}
+
+/// Switches the system keyboard layout: `english` for keys that are commands, back to
+/// the layout you typed with whenever you type to the AI again.
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct KeyboardLayoutConfig {
+    pub enabled: bool,
+    pub english: String,
+    pub current_command: Vec<String>,
+    pub select_command: Vec<String>,
+}
+
+impl Default for KeyboardLayoutConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            english: "com.apple.keylayout.ABC".into(),
+            current_command: vec!["macism".into()],
+            select_command: vec!["macism".into(), "{layout}".into()],
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]

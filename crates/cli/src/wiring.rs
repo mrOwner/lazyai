@@ -4,9 +4,10 @@ use std::sync::mpsc::{self, Sender};
 
 use anyhow::{Context, anyhow};
 use app::ProviderRegistry;
-use app::config::Config;
+use app::config::{Config, KeyboardLayoutConfig};
 use app::services::{
-    EditorService, NotificationService, ProjectService, SessionService, ShellService, StatusTracker,
+    EditorService, LayoutService, NotificationService, ProjectService, SessionService,
+    ShellService, StatusTracker,
 };
 use domain::ProviderId;
 use domain::ports::{HookBridge, ProcessHost, UrlOpener};
@@ -16,6 +17,7 @@ use infra::editors::TerminalEditorLauncher;
 use infra::fs_directories::FsDirectories;
 use infra::git_forge::GitRepositoryBrowser;
 use infra::ipc::HookServer;
+use infra::keyboard_layout::CommandKeyboardLayout;
 use infra::notifier::DesktopNotifier;
 use infra::opener::BrowserOpener;
 use infra::paths::AppPaths;
@@ -103,6 +105,7 @@ fn services(
             config.editor_specs(),
             config.editor.default.clone(),
         ),
+        layout: keyboard_layout(&config.keyboard_layout),
         browser: Arc::new(GitRepositoryBrowser::new(
             opener,
             config.forge.hosts.clone(),
@@ -110,6 +113,19 @@ fn services(
         clipboard: Arc::new(SystemClipboard::new()),
         host,
     }
+}
+
+fn keyboard_layout(config: &KeyboardLayoutConfig) -> LayoutService {
+    if !config.enabled {
+        return LayoutService::disabled();
+    }
+    LayoutService::new(
+        Some(Arc::new(CommandKeyboardLayout::new(
+            config.current_command.clone(),
+            config.select_command.clone(),
+        ))),
+        config.english.clone(),
+    )
 }
 
 fn process_sink(sender: Sender<UiEvent>) -> infra::pty::ProcessSink {

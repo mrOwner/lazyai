@@ -2,6 +2,7 @@ mod ai_provider;
 mod clipboard;
 mod directories;
 mod editor_launcher;
+mod keyboard_layout;
 mod notifier;
 mod process_host;
 mod project_repository;
@@ -15,6 +16,7 @@ pub use ai_provider::{
 pub use clipboard::Clipboard;
 pub use directories::Directories;
 pub use editor_launcher::{EditorLaunch, EditorLauncher, EditorPlacement, EditorSpec};
+pub use keyboard_layout::KeyboardLayout;
 pub use notifier::Notifier;
 pub use process_host::{History, InputModes, ProcessHost};
 pub use project_repository::ProjectRepository;

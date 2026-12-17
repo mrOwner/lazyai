@@ -41,7 +41,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
     }
     if context == Context::Copy {
         spans.push(Span::raw(
-            "y yank  > quote  f hints  / search  v visual  esc back",
+            "y yank  > quote  f hints  / search  v visual  esc back  f1 all keys",
         ));
     }
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
@@ -49,6 +49,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
 
 fn hint_context(context: Context, action: Action) -> Context {
     match action {
+        Action::Help if matches!(context, Context::Session | Context::Terminal) => context,
         Action::Help
         | Action::Search
         | Action::OpenEditor
@@ -87,8 +88,13 @@ fn hints(context: Context) -> &'static [(Action, &'static str)] {
         Context::Session => &[
             (Action::CopyMode, "copy mode"),
             (Action::ToggleTerminal, "terminal"),
+            (Action::Help, "help"),
         ],
-        Context::Terminal => &[(Action::ToggleTerminal, "hide terminal")],
+        Context::Terminal => &[
+            (Action::CopyMode, "copy mode"),
+            (Action::ToggleTerminal, "hide terminal"),
+            (Action::Help, "help"),
+        ],
         _ => &[],
     }
 }

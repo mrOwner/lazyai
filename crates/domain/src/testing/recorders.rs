@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use crate::ports::{
-    Clipboard, Directories, EditorLaunch, EditorLauncher, EditorSpec, Notifier, ProjectRepository,
-    RepositoryBrowser, UrlOpener,
+    Clipboard, Directories, EditorLaunch, EditorLauncher, EditorSpec, KeyboardLayout, Notifier,
+    ProjectRepository, RepositoryBrowser, UrlOpener,
 };
 use crate::{CommandSpec, DomainError, Project, Result};
 
@@ -136,6 +136,56 @@ impl RecordingOpener {
 impl UrlOpener for RecordingOpener {
     fn open(&self, url: &str) -> Result<()> {
         lock(&self.0).push(url.into());
+        Ok(())
+    }
+}
+
+/// A keyboard layout that records every selection.
+pub struct RecordingLayout {
+    current: Mutex<String>,
+    selected: Mutex<Vec<String>>,
+    failing: bool,
+}
+
+impl RecordingLayout {
+    pub fn starting_on(id: &str) -> Self {
+        Self {
+            current: Mutex::new(id.into()),
+            selected: Mutex::new(Vec::new()),
+            failing: false,
+        }
+    }
+
+    pub fn failing() -> Self {
+        Self {
+            failing: true,
+            ..Self::starting_on("")
+        }
+    }
+
+    pub fn selected(&self) -> Vec<String> {
+        lock(&self.selected).clone()
+    }
+
+    pub fn switch_to(&self, id: &str) {
+        *lock(&self.current) = id.into();
+    }
+}
+
+impl KeyboardLayout for RecordingLayout {
+    fn current(&self) -> Result<String> {
+        if self.failing {
+            return Err(DomainError::External("no layout tool".into()));
+        }
+        Ok(lock(&self.current).clone())
+    }
+
+    fn select(&self, id: &str) -> Result<()> {
+        if self.failing {
+            return Err(DomainError::External("no layout tool".into()));
+        }
+        *lock(&self.current) = id.into();
+        lock(&self.selected).push(id.into());
         Ok(())
     }
 }

@@ -9,19 +9,41 @@ use crate::keymap::{Context, KeyChord, Lookup};
 
 impl App {
     pub(crate) fn enter_copy_mode(&mut self) {
-        let Some(process) = self.active_process() else {
-            self.error("no running session to copy from");
+        let (pane, process, area) = if self.focus == Focus::Terminal {
+            (
+                Focus::Terminal,
+                self.terminal_process(),
+                self.areas.terminal,
+            )
+        } else {
+            (Focus::Session, self.active_process(), self.areas.session)
+        };
+        let Some(process) = process else {
+            self.error("nothing running to copy from");
             return;
         };
         let Some(history) = self.services.host.history(process) else {
             return;
         };
-        self.copy = Some(CopyView::new(history, self.areas.session.height as usize));
-        self.focus = Focus::Session;
+        self.copy = Some(CopyView::new(pane, process, history, area.height as usize));
+        self.focus = pane;
+    }
+
+    pub(crate) fn copying(&self) -> bool {
+        self.copy
+            .as_ref()
+            .is_some_and(|view| view.pane == self.focus)
+    }
+
+    pub(crate) fn copy_in(&self, pane: Focus) -> Option<&CopyView> {
+        self.copy.as_ref().filter(|view| view.pane == pane)
     }
 
     pub(crate) fn handle_copy_key(&mut self, key: KeyEvent) {
         let chord = KeyChord::from_event(&key);
+        if self.pane_action(&key) {
+            return;
+        }
         let popup_action = match self.keymap.action(Context::Popup, &[chord]) {
             Lookup::Matched(action) => Some(action),
             _ => None,
@@ -100,6 +122,26 @@ impl App {
         self.apply_copy_effect(effect);
     }
 
+    fn pane_action(&mut self, key: &KeyEvent) -> bool {
+        let Some(view) = self.copy.as_ref() else {
+            return false;
+        };
+        if view.hints.is_some() || view.search.is_some() || !view.pending.is_empty() {
+            return false;
+        }
+        let context = if view.pane == Focus::Terminal {
+            Context::Terminal
+        } else {
+            Context::Session
+        };
+        match self.keymap.action(context, &[KeyChord::from_event(key)]) {
+            Lookup::Matched(Action::CopyMode) => self.copy = None,
+            Lookup::Matched(action) => self.dispatch(action),
+            _ => return false,
+        }
+        true
+    }
+
     fn apply_copy_effect(&mut self, effect: Effect) {
         match effect {
             Effect::None => {}
@@ -108,11 +150,10 @@ impl App {
                 Err(error) => self.error(error),
             },
             Effect::Quote(text) => {
-                self.copy = None;
-                if let Some(process) = self.active_process() {
-                    let modes = self.services.host.input_modes(process);
+                if let Some(view) = self.copy.take() {
+                    let modes = self.services.host.input_modes(view.process);
                     let bytes = encode_paste(&quote(&text), modes);
-                    if let Err(error) = self.services.host.write(process, &bytes) {
+                    if let Err(error) = self.services.host.write(view.process, &bytes) {
                         self.error(error);
                     }
                 }

@@ -14,10 +14,9 @@ impl App {
                     scroll: 0,
                 })
             }
-            Action::FocusNext => self.cycle_focus(1),
-            Action::FocusPrev => self.cycle_focus(-1),
-            Action::FocusLeft => self.focus_left(),
-            Action::FocusRight => self.focus_session(),
+            Action::FocusNext | Action::FocusRight | Action::FocusPrev | Action::FocusLeft => {
+                self.cycle_list_focus()
+            }
             Action::FocusProjects => self.set_focus(Focus::Projects),
             Action::FocusSessions => self.set_focus(Focus::Sessions),
             Action::FocusSession => self.focus_session(),
@@ -53,7 +52,7 @@ impl App {
         match self.focus {
             Focus::Projects => Context::Projects,
             Focus::Sessions => Context::Sessions,
-            Focus::Session if self.copy.is_some() => Context::Copy,
+            _ if self.copying() => Context::Copy,
             Focus::Session => Context::Session,
             Focus::Terminal => Context::Terminal,
         }
@@ -72,22 +71,11 @@ impl App {
         }
     }
 
-    fn cycle_focus(&mut self, step: isize) {
-        let mut order = vec![Focus::Projects, Focus::Sessions, Focus::Session];
-        if self.terminal_open {
-            order.push(Focus::Terminal);
-        }
-        let current = order.iter().position(|f| *f == self.focus).unwrap_or(0) as isize;
-        let next = (current + step).rem_euclid(order.len() as isize) as usize;
-        match order[next] {
-            Focus::Session => self.focus_session(),
-            other => self.set_focus(other),
-        }
-    }
-
-    fn focus_left(&mut self) {
-        if matches!(self.focus, Focus::Session | Focus::Terminal) {
-            self.set_focus(self.left_focus);
+    fn cycle_list_focus(&mut self) {
+        match self.focus {
+            Focus::Projects => self.set_focus(Focus::Sessions),
+            Focus::Sessions => self.set_focus(Focus::Projects),
+            Focus::Session | Focus::Terminal => self.set_focus(self.left_focus),
         }
     }
 

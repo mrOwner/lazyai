@@ -6,6 +6,7 @@ use ratatui::widgets::{Block, Paragraph};
 use crate::action::Action;
 use crate::app::{App, Focus};
 use crate::keymap::Context;
+use crate::ui::copy_overlay;
 use crate::ui::layout::inner;
 use crate::ui::screen::paint_screen;
 
@@ -19,8 +20,12 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         .keymap
         .action_keys(Context::Terminal, Action::ToggleTerminal)
         .join("/");
+    let mode = app
+        .copy_in(Focus::Terminal)
+        .map(|view| format!("{} ", view.machine.status_line()))
+        .unwrap_or_default();
     let block = Block::bordered()
-        .title(format!(" Terminal · {project} "))
+        .title(format!(" Terminal · {project} {mode}"))
         .title_bottom(format!(" {keys} hide · ctrl+d exit "))
         .border_style(app.theme.border(focused));
     frame.render_widget(block, area);
@@ -36,6 +41,15 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         return;
     };
     app.fit(process, content);
+    if let Some(view) = app
+        .copy
+        .as_mut()
+        .filter(|view| view.pane == Focus::Terminal)
+    {
+        view.machine.resize(content.height as usize);
+        copy_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
+        return;
+    }
     if let Some(screen) = app.services.host.screen(process) {
         paint_screen(frame.buffer_mut(), content, &screen);
         if focused

@@ -8,5 +8,5 @@ pub use fake_host::FakeHost;
 pub use fake_provider::FakeProvider;
 pub use recorders::{
     FakeEditorLauncher, IdentityDirectories, MemoryProjects, RecordingBrowser, RecordingClipboard,
-    RecordingNotifier, RecordingOpener,
+    RecordingLayout, RecordingNotifier, RecordingOpener,
 };

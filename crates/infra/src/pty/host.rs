@@ -8,7 +8,7 @@ use domain::ports::{History, InputModes, ProcessHost};
 use domain::{CommandSpec, DomainError, ProcessEvent, ProcessId, Result, Screen, TermSize};
 use portable_pty::{ChildKiller, CommandBuilder, MasterPty, PtySize, native_pty_system};
 
-use super::convert;
+use super::{convert, queries};
 
 const SCROLLBACK_ROWS: usize = 10_000;
 const READ_BUFFER: usize = 64 * 1024;
@@ -82,18 +82,19 @@ impl ProcessHost for PtyHost {
         let running = Arc::new(AtomicBool::new(true));
         let killer = child.clone_killer();
 
+        let (input, pending) = std::sync::mpsc::channel::<Vec<u8>>();
+        std::thread::spawn(move || feed(writer, pending));
+
         let thread_parser = parser.clone();
         let thread_running = running.clone();
+        let replies = input.clone();
         let sink = self.sink.clone();
         std::thread::spawn(move || {
-            pump(reader, &thread_parser, &sink, id);
+            pump(reader, &thread_parser, &replies, &sink, id);
             let _ = child.wait();
             thread_running.store(false, Ordering::SeqCst);
             sink(ProcessEvent::Exited(id));
         });
-
-        let (input, pending) = std::sync::mpsc::channel::<Vec<u8>>();
-        std::thread::spawn(move || feed(writer, pending));
 
         self.processes().insert(
             id,
@@ -193,6 +194,7 @@ impl ProcessHost for PtyHost {
 fn pump(
     mut reader: Box<dyn Read + Send>,
     parser: &Mutex<vt100::Parser>,
+    replies: &std::sync::mpsc::Sender<Vec<u8>>,
     sink: &ProcessSink,
     id: ProcessId,
 ) {
@@ -201,10 +203,18 @@ fn pump(
         match reader.read(&mut buffer) {
             Ok(0) | Err(_) => return,
             Ok(read) => {
-                parser
+                let output = &buffer[..read];
+                let mut parser = parser
                     .lock()
-                    .unwrap_or_else(|poisoned| poisoned.into_inner())
-                    .process(&buffer[..read]);
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                let mut done = 0;
+                for (end, query) in queries::find(output) {
+                    parser.process(&output[done..end]);
+                    done = end;
+                    let _ = replies.send(queries::reply(query, parser.screen().cursor_position()));
+                }
+                parser.process(&output[done..]);
+                drop(parser);
                 sink(ProcessEvent::Output(id));
             }
         }
@@ -349,6 +359,19 @@ mod tests {
 
         wait_for_screen(&host, id, "got:ping");
         assert!(host.is_running(id));
+    }
+
+    #[test]
+    fn terminal_queries_are_answered_like_a_real_terminal() {
+        let (host, _rx) = host_with_events();
+        let script = "stty -echo -icanon min 1 time 50; printf 'ab\\033[6n'; \
+            c=$(dd bs=1 count=6 2>/dev/null | tr '\\033' E); printf '\\033[c'; \
+            d=$(dd bs=1 count=9 2>/dev/null | tr '\\033' E); echo; echo \"cpr:$c da:$d\"; sleep 5";
+        let id = host
+            .spawn(&shell(script), TermSize { rows: 5, cols: 40 })
+            .unwrap();
+
+        wait_for_screen(&host, id, "cpr:E[1;3R da:E[?62;22c");
     }
 
     #[test]

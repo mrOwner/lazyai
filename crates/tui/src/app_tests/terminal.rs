@@ -106,3 +106,55 @@ fn embedded_editor_takes_all_keys_until_it_exits() {
     h.press("q");
     assert!(h.app.quit);
 }
+
+#[test]
+fn copy_mode_in_the_terminal_yanks_shell_output_without_typing_into_it() {
+    let mut h = harness();
+    h.host
+        .set_history(&["$ cargo build", "error: linker failed"]);
+    h.press("ctrl+/");
+    let shell = h.app.terminal_process().unwrap();
+
+    h.press("ctrl+space y i W");
+
+    assert_eq!(h.clipboard.copied(), ["error:"]);
+    assert!(h.host.written(shell).is_empty());
+    assert_eq!(h.focus(), Focus::Terminal);
+    assert!(h.app.copy.is_some());
+
+    h.press("ctrl+space");
+    h.type_text("ls");
+    assert!(h.app.copy.is_none());
+    assert_eq!(h.host.written(shell), b"ls".to_vec());
+}
+
+#[test]
+fn quote_in_terminal_copy_mode_goes_into_the_shell() {
+    let mut h = harness();
+    h.host.set_history(&["hello"]);
+    h.press("ctrl+/");
+    let shell = h.app.terminal_process().unwrap();
+
+    h.press("ctrl+space > >");
+
+    assert_eq!(h.host.written_text(shell), "> hello\r\r");
+    assert!(h.app.copy.is_none());
+}
+
+#[test]
+fn ctrl_slash_from_session_copy_mode_opens_the_terminal() {
+    let mut h = harness();
+    let claude = h.open_new_talk();
+    h.press("ctrl+space");
+
+    h.press("ctrl+/");
+
+    assert!(h.app.terminal_open);
+    assert_eq!(h.focus(), Focus::Terminal);
+    assert!(h.host.written(claude).is_empty());
+    h.type_text("x");
+    assert_eq!(
+        h.host.written(h.app.terminal_process().unwrap()),
+        b"x".to_vec()
+    );
+}

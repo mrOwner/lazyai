@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use app::services::{
-    EditorService, NotificationService, ProjectService, SessionService, ShellService, StatusTracker,
+    EditorService, LayoutService, NotificationService, ProjectService, SessionService,
+    ShellService, StatusTracker,
 };
 use domain::ports::{Clipboard, ProcessHost, RepositoryBrowser};
 
@@ -13,6 +14,7 @@ pub struct Services {
     pub status: StatusTracker,
     pub notifications: NotificationService,
     pub editors: EditorService,
+    pub layout: LayoutService,
     pub browser: Arc<dyn RepositoryBrowser>,
     pub clipboard: Arc<dyn Clipboard>,
     pub host: Arc<dyn ProcessHost>,

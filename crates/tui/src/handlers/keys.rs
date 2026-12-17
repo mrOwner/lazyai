@@ -21,7 +21,7 @@ impl App {
             return;
         }
         match self.focus {
-            Focus::Session if self.copy.is_some() => self.handle_copy_key(key),
+            _ if self.copying() => self.handle_copy_key(key),
             Focus::Terminal => {
                 let process = self.terminal_process();
                 self.handle_passthrough(key, Context::Terminal, process);

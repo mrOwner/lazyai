@@ -45,6 +45,7 @@ Today lazyai runs [Claude Code](https://code.claude.com). The architecture lets 
 - **Forge:** `o` opens the repository on GitHub or GitLab; `O` opens the merge or pull request of the current branch. It uses `gh` or `glab` when installed and URLs otherwise.
 - **Remote control** (`r`): turns [Remote Control](https://code.claude.com/docs/en/remote-control) on or off for the running session. To enable it for every new session, set it in the config.
 - **Desktop notifications** when a session finishes or asks a question while lazyai is in the background or the session is not on screen.
+- **Keyboard layout** (`[keyboard_layout]`, off by default): English while keys are commands, your own layout while you type to the AI.
 - **Every key is configurable.**
 
 ## Installation
@@ -132,7 +133,7 @@ lazyai config path   # print its location
 lazyai config edit   # open it in $EDITOR
 ```
 
-The config lives in `~/.config/lazyai/config.toml` (also on macOS). Every section is optional.
+The config lives in `~/.config/lazyai/config.toml` (also on macOS). Every section is optional. [`config.example.toml`](config.example.toml) describes every field with its default; `lazyai config init` writes the same file.
 
 ```toml
 [sessions]
@@ -199,10 +200,9 @@ Default bindings:
 
 | Key | Action |
 |---|---|
-| `h` / `l` | focus left / right column |
+| `h` / `l`, `tab` | switch between the projects and sessions lists (the session pane opens only with `enter` on a session) |
 | `j` / `k` | move down / up |
 | `1` / `2` / `3` | focus projects / sessions / session |
-| `tab` | next pane |
 | `?` | help |
 | `q` | quit |
 
@@ -236,6 +236,15 @@ Default bindings:
 |---|---|
 | `ctrl+space` | copy mode |
 | `ctrl+/` | toggle project terminal |
+| `f1` | help |
+
+**terminal** (typing into the shell). All keys go to the shell except these:
+
+| Key | Action |
+|---|---|
+| `ctrl+space` | copy mode over the terminal output |
+| `ctrl+/` | hide the terminal (the shell keeps running) |
+| `f1` | help |
 
 **copy**
 
@@ -247,11 +256,13 @@ Default bindings:
 | `H` `M` `L` | top / middle / bottom of screen |
 | `v` / `V` / `ctrl+v` | visual / line / block selection |
 | `y`, `y y`, `Y` | yank selection / line / to end of line |
-| `>` | quote the selection into Claude's prompt |
+| `>` | quote the selection into the prompt of the pane |
 | `/` `?` `n` `N` | search |
 | `f` | hint mode |
-| `i` / `esc` | back to typing |
-| `ctrl+h` | focus the left column |
+| `i` / `esc` / `ctrl+space` | back to typing |
+| `ctrl+/` | toggle project terminal |
+| `ctrl+h` / `q` | focus the lists |
+| `f1` | help |
 
 **copy_object**, after `y` or `>`:
 

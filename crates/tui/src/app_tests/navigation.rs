@@ -65,35 +65,39 @@ fn number_keys_focus_panes_and_enter_on_a_project_focuses_its_sessions() {
 }
 
 #[test]
-fn tab_cycles_through_the_panes_and_opens_the_selected_session() {
+fn h_l_and_tab_cycle_only_between_the_lists() {
     let mut h = harness();
 
-    h.press("tab");
-    assert_eq!(h.focus(), Focus::Sessions);
-    h.press("tab");
+    for key in ["l", "l", "h", "h", "tab", "tab", "shift+tab"] {
+        let before = h.focus();
+        h.press(key);
+        let expected = if before == Focus::Projects {
+            Focus::Sessions
+        } else {
+            Focus::Projects
+        };
+        assert_eq!(h.focus(), expected, "after {key}");
+    }
+    assert!(h.host.spawned().is_empty());
+    assert!(h.app.active.is_none());
+}
+
+#[test]
+fn only_enter_on_a_session_opens_the_session_pane() {
+    let mut h = harness();
+    h.press("2 enter");
+
     assert_eq!(h.focus(), Focus::Session);
     assert_eq!(
         h.app.active.as_ref().map(|s| s.title.as_str()),
         Some("new talk")
     );
-    assert_eq!(h.host.spawned().len(), 1);
 }
 
 #[test]
-fn shift_tab_cycles_backwards() {
+fn copy_mode_q_returns_from_the_session_to_the_last_list() {
     let mut h = harness();
-
-    h.press("shift+tab");
-
-    assert_eq!(h.focus(), Focus::Session);
-}
-
-#[test]
-fn h_returns_from_the_session_to_the_last_left_pane() {
-    let mut h = harness();
-    h.press("2");
-    h.press("l");
-    assert_eq!(h.focus(), Focus::Session);
+    h.open_new_talk();
     h.press("ctrl+space q");
 
     assert_eq!(h.focus(), Focus::Sessions);
@@ -164,11 +168,11 @@ fn question_mark_opens_help_for_the_focused_pane() {
 }
 
 #[test]
-fn shift_tab_as_terminals_send_it_cycles_backwards() {
+fn shift_tab_as_terminals_send_it_switches_lists() {
     use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
     let mut h = harness();
 
     h.press_raw(KeyEvent::new(KeyCode::BackTab, KeyModifiers::SHIFT));
 
-    assert_eq!(h.focus(), Focus::Session);
+    assert_eq!(h.focus(), Focus::Sessions);
 }
