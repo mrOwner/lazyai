@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+authors = ["Aleksey Startsev"]
+repository = "https://github.com/mrOwner/lazyai"
+homepage = "https://github.com/mrOwner/lazyai"
+keywords = ["tui", "ai", "claude", "terminal", "sessions"]
+categories = ["command-line-utilities"]
+
+[workspace.dependencies]
+domain = { package = "lazyai-domain", path = "crates/domain", version = "0.1.0" }
+app = { package = "lazyai-app", path = "crates/app", version = "0.1.0" }
+infra = { package = "lazyai-infra", path = "crates/infra", version = "0.1.0" }
+tui = { package = "lazyai-tui", path = "crates/tui", version = "0.1.0" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[profile.dist]
+inherits = "release"

@@ -1,0 +1,25 @@
+[package]
+name = "lazyai-tui"
+description = "lazyai tui layer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+domain.workspace = true
+app.workspace = true
+ratatui = "0.30.2"
+regex = "1.13.2"
+unicode-width = "0.2.3"
+unicode-segmentation = "1.14.0"
+tracing = "0.1.45"
+
+[dev-dependencies]
+domain = { workspace = true, features = ["testing"] }

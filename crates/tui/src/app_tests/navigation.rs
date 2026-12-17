@@ -1,0 +1,174 @@
+use crate::app::Focus;
+
+use super::harness::harness;
+
+#[test]
+fn starts_on_projects_with_the_first_project_and_its_sessions_newest_first() {
+    let h = harness();
+
+    assert_eq!(h.focus(), Focus::Projects);
+    assert_eq!(h.project_names(), ["alpha", "beta"]);
+    assert_eq!(h.session_titles(), ["new talk", "old talk"]);
+}
+
+#[test]
+fn moving_between_projects_reloads_their_sessions() {
+    let mut h = harness();
+
+    h.press("j");
+    assert_eq!(h.selected_project(), "beta");
+    assert!(h.session_titles().is_empty());
+
+    h.press("k");
+    assert_eq!(h.selected_project(), "alpha");
+    assert_eq!(h.session_titles().len(), 2);
+}
+
+#[test]
+fn list_moves_stop_at_the_edges_and_jump_with_g_g_and_shift_g() {
+    let mut h = harness();
+
+    h.press("k");
+    assert_eq!(h.selected_project(), "alpha");
+    h.press("G");
+    assert_eq!(h.selected_project(), "beta");
+    h.press("j");
+    assert_eq!(h.selected_project(), "beta");
+    h.press("g g");
+    assert_eq!(h.selected_project(), "alpha");
+}
+
+#[test]
+fn a_single_g_waits_for_the_rest_of_the_sequence() {
+    let mut h = harness();
+    h.press("G");
+
+    h.press("g");
+    assert_eq!(h.selected_project(), "beta");
+    assert_eq!(h.app.pending.len(), 1);
+
+    h.press("x");
+    assert!(h.app.pending.is_empty());
+    assert_eq!(h.selected_project(), "beta");
+}
+
+#[test]
+fn number_keys_focus_panes_and_enter_on_a_project_focuses_its_sessions() {
+    let mut h = harness();
+
+    h.press("2");
+    assert_eq!(h.focus(), Focus::Sessions);
+    h.press("1");
+    assert_eq!(h.focus(), Focus::Projects);
+    h.press("enter");
+    assert_eq!(h.focus(), Focus::Sessions);
+}
+
+#[test]
+fn tab_cycles_through_the_panes_and_opens_the_selected_session() {
+    let mut h = harness();
+
+    h.press("tab");
+    assert_eq!(h.focus(), Focus::Sessions);
+    h.press("tab");
+    assert_eq!(h.focus(), Focus::Session);
+    assert_eq!(
+        h.app.active.as_ref().map(|s| s.title.as_str()),
+        Some("new talk")
+    );
+    assert_eq!(h.host.spawned().len(), 1);
+}
+
+#[test]
+fn shift_tab_cycles_backwards() {
+    let mut h = harness();
+
+    h.press("shift+tab");
+
+    assert_eq!(h.focus(), Focus::Session);
+}
+
+#[test]
+fn h_returns_from_the_session_to_the_last_left_pane() {
+    let mut h = harness();
+    h.press("2");
+    h.press("l");
+    assert_eq!(h.focus(), Focus::Session);
+    h.press("ctrl+space q");
+
+    assert_eq!(h.focus(), Focus::Sessions);
+}
+
+#[test]
+fn slash_filters_projects_as_you_type_and_esc_clears_it() {
+    let mut h = harness();
+
+    h.press("/");
+    h.type_text("bt");
+    assert_eq!(h.project_names(), ["beta"]);
+    assert_eq!(h.selected_project(), "beta");
+    assert!(h.session_titles().is_empty());
+
+    h.press("esc");
+    assert!(h.app.search.is_none());
+    assert_eq!(h.project_names(), ["alpha", "beta"]);
+}
+
+#[test]
+fn enter_keeps_the_search_query_and_returns_keys_to_the_list() {
+    let mut h = harness();
+
+    h.press("/");
+    h.type_text("alp");
+    h.press("enter");
+    h.press("j");
+
+    assert!(h.app.search.is_none());
+    assert_eq!(h.project_names(), ["alpha"]);
+    assert_eq!(h.app.projects.query, "alp");
+}
+
+#[test]
+fn slash_in_sessions_filters_sessions() {
+    let mut h = harness();
+    h.press("2 /");
+    h.type_text("old");
+
+    assert_eq!(h.session_titles(), ["old talk"]);
+    assert_eq!(h.project_names(), ["alpha", "beta"]);
+}
+
+#[test]
+fn q_quits() {
+    let mut h = harness();
+
+    h.press("q");
+
+    assert!(h.app.quit);
+}
+
+#[test]
+fn question_mark_opens_help_for_the_focused_pane() {
+    let mut h = harness();
+    h.press("2 ?");
+
+    assert!(matches!(
+        h.app.popup,
+        Some(crate::popup::Popup::Help {
+            context: crate::keymap::Context::Sessions,
+            ..
+        })
+    ));
+    h.press("esc");
+    assert!(h.app.popup.is_none());
+}
+
+#[test]
+fn shift_tab_as_terminals_send_it_cycles_backwards() {
+    use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    let mut h = harness();
+
+    h.press_raw(KeyEvent::new(KeyCode::BackTab, KeyModifiers::SHIFT));
+
+    assert_eq!(h.focus(), Focus::Session);
+}

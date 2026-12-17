@@ -1,0 +1,12 @@
+//! In-memory fakes of every port, for tests of the layers above. Enabled by the `testing` feature.
+
+mod fake_host;
+mod fake_provider;
+mod recorders;
+
+pub use fake_host::FakeHost;
+pub use fake_provider::FakeProvider;
+pub use recorders::{
+    FakeEditorLauncher, IdentityDirectories, MemoryProjects, RecordingBrowser, RecordingClipboard,
+    RecordingNotifier, RecordingOpener,
+};

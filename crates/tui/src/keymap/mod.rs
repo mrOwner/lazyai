@@ -1,0 +1,286 @@
+mod bindings;
+mod chord;
+mod context;
+mod defaults;
+
+use std::collections::BTreeMap;
+
+use app::config::KeyBinding;
+
+pub use bindings::{Bindings, Lookup, parse_sequence};
+pub use chord::KeyChord;
+pub use context::Context;
+
+use crate::action::{Action, CopyCommand};
+use crate::named::Named;
+
+/// All key bindings: built-in defaults overridden by the user's `[keys.*]` tables.
+#[derive(Debug, Clone, Default)]
+pub struct Keymap {
+    actions: BTreeMap<&'static str, Bindings<Action>>,
+    copy: BTreeMap<&'static str, Bindings<CopyCommand>>,
+}
+
+impl Keymap {
+    pub fn defaults() -> Self {
+        let mut keymap = Keymap::default();
+        for (context, name, keys) in defaults::DEFAULTS {
+            let keys: Vec<String> = keys.iter().map(|k| k.to_string()).collect();
+            if let Err(error) = keymap.set(*context, name, &keys) {
+                unreachable!("built-in key binding is invalid: {error}");
+            }
+        }
+        keymap
+    }
+
+    /// Defaults with the user's overrides applied. An override replaces every
+    /// default key of that action in that context; an empty list unbinds it.
+    pub fn from_config(
+        user: &BTreeMap<String, BTreeMap<String, KeyBinding>>,
+    ) -> Result<Self, Vec<String>> {
+        let mut keymap = Self::defaults();
+        let mut errors = Vec::new();
+        for (context_name, table) in user {
+            let Some(context) = Context::from_name(context_name) else {
+                errors.push(format!("keys.{context_name}: unknown context"));
+                continue;
+            };
+            for (name, binding) in table {
+                let keys: Vec<String> = binding
+                    .alternatives()
+                    .into_iter()
+                    .map(String::from)
+                    .collect();
+                if let Err(error) = keymap.set(context, name, &keys) {
+                    errors.push(format!("keys.{context_name}.{name}: {error}"));
+                }
+            }
+        }
+        if errors.is_empty() {
+            Ok(keymap)
+        } else {
+            Err(errors)
+        }
+    }
+
+    pub fn action(&self, context: Context, pressed: &[KeyChord]) -> Lookup<Action> {
+        self.actions
+            .get(context.name())
+            .map(|b| b.lookup(pressed))
+            .unwrap_or(Lookup::NoMatch)
+    }
+
+    pub fn copy(&self, context: Context, pressed: &[KeyChord]) -> Lookup<CopyCommand> {
+        self.copy
+            .get(context.name())
+            .map(|b| b.lookup(pressed))
+            .unwrap_or(Lookup::NoMatch)
+    }
+
+    pub fn action_keys(&self, context: Context, action: Action) -> Vec<String> {
+        self.actions
+            .get(context.name())
+            .map(|b| b.keys_for(&action))
+            .unwrap_or_default()
+    }
+
+    pub fn describe(&self, context: Context) -> Vec<(String, &'static str)> {
+        let mut lines: Vec<(String, &'static str)> = match context {
+            Context::Copy | Context::CopyObject => self
+                .copy
+                .get(context.name())
+                .map(|b| b.entries().map(|(k, c)| (render(k), c.name())).collect())
+                .unwrap_or_default(),
+            _ => self
+                .actions
+                .get(context.name())
+                .map(|b| b.entries().map(|(k, a)| (render(k), a.name())).collect())
+                .unwrap_or_default(),
+        };
+        lines.sort_by(|a, b| a.1.cmp(b.1).then(a.0.cmp(&b.0)));
+        let mut merged: Vec<(String, &'static str)> = Vec::new();
+        for (keys, name) in lines {
+            match merged.last_mut() {
+                Some((existing, last)) if *last == name => {
+                    existing.push_str(", ");
+                    existing.push_str(&keys);
+                }
+                _ => merged.push((keys, name)),
+            }
+        }
+        merged
+    }
+
+    fn set(&mut self, context: Context, name: &str, keys: &[String]) -> Result<(), String> {
+        let sequences = keys
+            .iter()
+            .map(|k| parse_sequence(k))
+            .collect::<Result<Vec<_>, _>>()?;
+        match context {
+            Context::Copy | Context::CopyObject => {
+                let command = CopyCommand::from_name(name)
+                    .ok_or_else(|| format!("unknown copy command {name:?}"))?;
+                let bindings = self.copy.entry(context.name()).or_default();
+                bindings.unbind_target(&command);
+                for sequence in sequences {
+                    bindings.bind(sequence, command);
+                }
+            }
+            _ => {
+                let action =
+                    Action::from_name(name).ok_or_else(|| format!("unknown action {name:?}"))?;
+                let bindings = self.actions.entry(context.name()).or_default();
+                bindings.unbind_target(&action);
+                for sequence in sequences {
+                    bindings.bind(sequence, action);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn render(keys: &[KeyChord]) -> String {
+    keys.iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn press(text: &str) -> Vec<KeyChord> {
+        parse_sequence(text).unwrap()
+    }
+
+    #[test]
+    fn defaults_are_valid_and_reachable() {
+        let keymap = Keymap::defaults();
+        assert_eq!(
+            keymap.action(Context::Projects, &press("a")),
+            Lookup::Matched(Action::AddProject)
+        );
+        assert_eq!(
+            keymap.copy(Context::Copy, &press("g g")),
+            Lookup::Matched(CopyCommand::Top)
+        );
+    }
+
+    #[test]
+    fn user_override_replaces_defaults_of_that_action() {
+        let user = BTreeMap::from([(
+            "projects".to_string(),
+            BTreeMap::from([("add_project".to_string(), KeyBinding::One("n".into()))]),
+        )]);
+
+        let keymap = Keymap::from_config(&user).unwrap();
+
+        assert_eq!(
+            keymap.action(Context::Projects, &press("a")),
+            Lookup::NoMatch
+        );
+        assert_eq!(
+            keymap.action(Context::Projects, &press("n")),
+            Lookup::Matched(Action::AddProject)
+        );
+    }
+
+    #[test]
+    fn reports_every_invalid_entry() {
+        let user = BTreeMap::from([
+            (
+                "projects".to_string(),
+                BTreeMap::from([
+                    ("nope".to_string(), KeyBinding::One("x".into())),
+                    ("add_project".to_string(), KeyBinding::One("hyper+x".into())),
+                ]),
+            ),
+            ("nowhere".to_string(), BTreeMap::new()),
+        ]);
+
+        let errors = Keymap::from_config(&user).unwrap_err();
+
+        assert_eq!(errors.len(), 3);
+    }
+
+    #[test]
+    fn action_keys_lists_every_alternative_in_order() {
+        let keymap = Keymap::defaults();
+
+        assert_eq!(
+            keymap.action_keys(Context::Global, Action::MoveTop),
+            ["g g", "home"]
+        );
+        assert_eq!(
+            keymap.action_keys(Context::Projects, Action::AddProject),
+            ["a"]
+        );
+        assert!(
+            keymap
+                .action_keys(Context::Projects, Action::Quit)
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn describe_merges_the_keys_of_each_action_sorted_by_name() {
+        let keymap = Keymap::defaults();
+
+        assert_eq!(
+            keymap.describe(Context::Projects),
+            [
+                ("a".to_string(), "add_project"),
+                ("f".to_string(), "attention_filter"),
+                ("d".to_string(), "delete_project"),
+                ("enter".to_string(), "select"),
+            ]
+        );
+        assert!(
+            keymap
+                .describe(Context::Copy)
+                .contains(&("g g".to_string(), "top"))
+        );
+        assert!(
+            keymap
+                .describe(Context::CopyObject)
+                .contains(&("(, ), b".to_string(), "paren"))
+        );
+    }
+
+    #[test]
+    fn empty_list_unbinds_an_action() {
+        let user = BTreeMap::from([(
+            "global".to_string(),
+            BTreeMap::from([("quit".to_string(), KeyBinding::Many(Vec::new()))]),
+        )]);
+
+        let keymap = Keymap::from_config(&user).unwrap();
+
+        assert_eq!(keymap.action(Context::Global, &press("q")), Lookup::NoMatch);
+    }
+
+    #[test]
+    fn copy_contexts_take_copy_command_names() {
+        let user = BTreeMap::from([(
+            "copy".to_string(),
+            BTreeMap::from([("yank".to_string(), KeyBinding::One("Y".into()))]),
+        )]);
+
+        let keymap = Keymap::from_config(&user).unwrap();
+
+        assert_eq!(
+            keymap.copy(Context::Copy, &press("Y")),
+            Lookup::Matched(CopyCommand::Yank)
+        );
+        assert_eq!(keymap.copy(Context::Copy, &press("y")), Lookup::NoMatch);
+        assert!(
+            Keymap::from_config(&BTreeMap::from([(
+                "copy".to_string(),
+                BTreeMap::from([("quit".to_string(), KeyBinding::One("x".into()))]),
+            )]))
+            .is_err()
+        );
+    }
+}

@@ -1,0 +1,13 @@
+[workspace]
+changelog_update = false
+git_release_enable = false
+git_tag_enable = false
+publish_timeout = "10m"
+
+[[package]]
+name = "lazyai"
+changelog_update = true
+changelog_path = "CHANGELOG.md"
+changelog_include = ["lazyai-domain", "lazyai-app", "lazyai-infra", "lazyai-tui"]
+git_tag_enable = true
+git_tag_name = "v{{ version }}"

@@ -1,0 +1,2 @@
+test_workspace = true
+exclude_globs = ["crates/domain/src/testing/**", "**/*_tests.rs", "**/tests.rs", "crates/*/tests/**"]
