@@ -2,21 +2,10 @@ use domain::Project;
 use domain::ports::EditorLaunch;
 
 use crate::app::{App, Focus};
-use crate::input::TextInput;
 use crate::popup::{Confirmed, Popup};
 use crate::ui::layout;
 
 impl App {
-    pub(crate) fn open_add_project(&mut self) {
-        let input = TextInput::with_text("~/");
-        let completions = self.services.projects.complete_path(input.text());
-        self.popup = Some(Popup::AddProject {
-            input,
-            completions,
-            selected: None,
-        });
-    }
-
     pub(crate) fn confirm_delete_project(&mut self) {
         let Some(project) = self.selected_project().cloned() else {
             return;

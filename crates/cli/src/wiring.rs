@@ -12,6 +12,7 @@ use app::services::{
 use domain::ProviderId;
 use domain::ports::{HookBridge, ProcessHost, UrlOpener};
 use infra::clipboard::SystemClipboard;
+use infra::command_recent::CommandRecentDirectories;
 use infra::config_loader::load_config;
 use infra::editors::TerminalEditorLauncher;
 use infra::fs_directories::FsDirectories;
@@ -23,7 +24,7 @@ use infra::notifier::DesktopNotifier;
 use infra::opener::BrowserOpener;
 use infra::paths::AppPaths;
 use infra::project_store::TomlProjectStore;
-use infra::providers::claude::ClaudeProvider;
+use infra::providers::claude::{ClaudeProvider, ClaudeRecentProjects};
 use infra::pty::PtyHost;
 use infra::shell::shell_command;
 use tui::keymap::Keymap;
@@ -85,7 +86,13 @@ fn services(
         projects: ProjectService::new(
             Arc::new(TomlProjectStore::new(paths.projects_file())),
             Arc::new(FsDirectories::new()),
-        ),
+        )
+        .with_recent(vec![
+            Arc::new(ClaudeRecentProjects::new(
+                ClaudeProvider::default_projects_root(),
+            )),
+            Arc::new(CommandRecentDirectories::zoxide()),
+        ]),
         sessions: SessionService::new(
             registry.clone(),
             host.clone(),

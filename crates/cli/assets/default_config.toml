@@ -121,7 +121,7 @@
 # focus_right = ["l", "right"]
 # focus_projects = "1"
 # focus_sessions = "2"
-# focus_session = "3"
+# focus_session = ["3", "ctrl+l"]
 # move_up = ["k", "up"]
 # move_down = ["j", "down"]
 # move_top = "home"
@@ -160,8 +160,8 @@
 [keys.popup]
 # confirm = "enter"
 # cancel = ["esc", "ctrl+c"]
-# next = ["down", "ctrl+n"]
-# prev = ["up", "ctrl+p"]
+# next = ["down", "ctrl+n", "ctrl+j"]
+# prev = ["up", "ctrl+p", "ctrl+k"]
 # complete = "tab"
 # yes = "y"
 # no = "n"

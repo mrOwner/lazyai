@@ -109,6 +109,20 @@ fn copy_mode_q_returns_from_the_session_to_the_last_list() {
 }
 
 #[test]
+fn ctrl_h_leaves_the_session_and_ctrl_l_returns_to_it() {
+    let mut h = harness();
+    let claude = h.open_new_talk();
+    h.press("ctrl+space ctrl+h");
+    assert_eq!(h.focus(), Focus::Sessions);
+
+    h.press("ctrl+l");
+
+    assert_eq!(h.focus(), Focus::Session);
+    assert!(!h.app.copying());
+    assert!(h.host.written(claude).is_empty());
+}
+
+#[test]
 fn slash_filters_projects_as_you_type_and_esc_clears_it() {
     let mut h = harness();
 

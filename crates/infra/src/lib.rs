@@ -1,6 +1,7 @@
 //! Adapters that implement the domain ports against the real world.
 
 pub mod clipboard;
+pub mod command_recent;
 pub mod config_loader;
 pub mod editors;
 pub mod fs_directories;

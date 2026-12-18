@@ -9,8 +9,8 @@ use app::services::{
 };
 use domain::ports::{EditorPlacement, EditorSpec};
 use domain::testing::{
-    FakeEditorLauncher, FakeHost, FakeProvider, FixedBranches, IdentityDirectories, MemoryProjects,
-    RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier,
+    FakeEditorLauncher, FakeHost, FakeProvider, FixedBranches, FixedRecent, IdentityDirectories,
+    MemoryProjects, RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier,
 };
 use domain::{CommandSpec, HookMessage, ProcessEvent, ProcessId, ProviderId};
 use ratatui::crossterm::event::{Event, KeyEvent, KeyModifiers};
@@ -61,7 +61,12 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         projects: ProjectService::new(
             Arc::new(MemoryProjects::with(&[ALPHA, BETA])),
             Arc::new(IdentityDirectories),
-        ),
+        )
+        .with_recent(vec![Arc::new(FixedRecent::of(&[
+            "/w/gamma",
+            ALPHA,
+            "/code/Delta-API",
+        ]))]),
         sessions: SessionService::new(registry.clone(), host.clone(), None, false),
         shells: ShellService::new(host.clone(), CommandSpec::new("/bin/sh")),
         status: StatusTracker::new(registry),

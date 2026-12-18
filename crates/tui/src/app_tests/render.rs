@@ -193,10 +193,17 @@ fn terminal_pane_shows_the_project_path_below_the_panes() {
 fn popups_render_their_content() {
     let mut h = harness();
     h.press("a");
+    let recent = screen(&mut h);
+    assert!(recent.contains("type to search recent"));
+    assert!(recent.contains("/w/gamma"));
+    assert!(recent.contains("/code/Delta-API"));
+
+    h.type_text("~/");
     let add = screen(&mut h);
-    assert!(add.contains("Add project"));
+    assert!(add.contains("tab complete"));
     assert!(add.contains("~/▏"));
     assert!(add.contains("~/a/"));
+    assert!(!add.contains("/w/gamma"));
 
     h.press("esc d");
     let confirm = screen(&mut h);

@@ -7,6 +7,7 @@ mod keyboard_layout;
 mod notifier;
 mod process_host;
 mod project_repository;
+mod recent_directories;
 mod repository_browser;
 mod url_opener;
 
@@ -22,5 +23,6 @@ pub use keyboard_layout::KeyboardLayout;
 pub use notifier::Notifier;
 pub use process_host::{History, InputModes, ProcessHost};
 pub use project_repository::ProjectRepository;
+pub use recent_directories::RecentDirectories;
 pub use repository_browser::RepositoryBrowser;
 pub use url_opener::UrlOpener;

@@ -9,7 +9,7 @@ mod status_tracker;
 pub use editor_service::EditorService;
 pub use layout_service::LayoutService;
 pub use notification_service::{NotificationService, Visibility};
-pub use project_service::ProjectService;
+pub use project_service::{Candidates, ProjectService};
 pub use session_service::{SessionEntry, SessionService};
 pub use shell_service::ShellService;
 pub use status_tracker::{StatusChange, StatusTracker};

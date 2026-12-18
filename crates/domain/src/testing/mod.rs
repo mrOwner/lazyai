@@ -7,6 +7,6 @@ mod recorders;
 pub use fake_host::FakeHost;
 pub use fake_provider::FakeProvider;
 pub use recorders::{
-    FakeEditorLauncher, FixedBranches, IdentityDirectories, MemoryProjects, RecordingBrowser,
-    RecordingClipboard, RecordingLayout, RecordingNotifier, RecordingOpener,
+    FakeEditorLauncher, FixedBranches, FixedRecent, IdentityDirectories, MemoryProjects,
+    RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier, RecordingOpener,
 };

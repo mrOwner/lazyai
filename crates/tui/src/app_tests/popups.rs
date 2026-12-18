@@ -6,25 +6,78 @@ use super::harness::harness;
 
 fn add_popup_text(h: &super::harness::Harness) -> String {
     match &h.app.popup {
-        Some(Popup::AddProject { input, .. }) => input.text().to_string(),
+        Some(Popup::AddProject(popup)) => popup.input.text().to_string(),
+        other => panic!("expected the add project popup, got {other:?}"),
+    }
+}
+
+fn add_popup_candidates(h: &super::harness::Harness) -> (Vec<String>, Option<usize>) {
+    match &h.app.popup {
+        Some(Popup::AddProject(popup)) => (popup.candidates.paths.clone(), popup.selected),
         other => panic!("expected the add project popup, got {other:?}"),
     }
 }
 
 #[test]
-fn a_opens_the_add_popup_prefilled_with_home() {
+fn a_offers_recent_directories_that_are_not_projects_yet_first_selected() {
     let mut h = harness();
 
     h.press("a");
 
-    assert_eq!(add_popup_text(&h), "~/");
+    assert_eq!(add_popup_text(&h), "");
+    assert_eq!(
+        add_popup_candidates(&h),
+        (vec!["/w/gamma".into(), "/code/Delta-API".into()], Some(0))
+    );
+}
+
+#[test]
+fn ctrl_j_and_ctrl_k_pick_a_recent_directory_and_enter_adds_it() {
+    let mut h = harness();
+    h.press("a ctrl+j ctrl+j ctrl+k");
+    assert_eq!(add_popup_candidates(&h).1, Some(1));
+
+    h.press("ctrl+j enter");
+
+    assert!(h.app.popup.is_none());
+    assert_eq!(h.project_names(), ["alpha", "beta", "gamma"]);
+    assert_eq!(h.selected_project(), "gamma");
+}
+
+#[test]
+fn typing_searches_recent_directories_by_words() {
+    let mut h = harness();
+    h.press("a");
+
+    h.type_text("api del");
+    assert_eq!(
+        add_popup_candidates(&h),
+        (vec!["/code/Delta-API".into()], Some(0))
+    );
+    h.press("enter");
+
+    assert_eq!(h.project_names(), ["alpha", "beta", "Delta-API"]);
+}
+
+#[test]
+fn tab_on_a_recent_directory_puts_its_path_into_the_field() {
+    let mut h = harness();
+    h.press("a ctrl+j tab");
+
+    assert_eq!(add_popup_text(&h), "/code/Delta-API");
+    assert_eq!(
+        add_popup_candidates(&h),
+        (
+            vec!["/code/Delta-APIa/".into(), "/code/Delta-APIb/".into()],
+            None
+        )
+    );
 }
 
 #[test]
 fn typed_path_is_added_selected_and_the_popup_closes() {
     let mut h = harness();
     h.press("a");
-    h.press("ctrl+u");
     h.type_text("/w/gamma");
 
     h.press("enter");
@@ -39,7 +92,7 @@ fn typed_path_is_added_selected_and_the_popup_closes() {
 fn letters_bound_elsewhere_are_typed_into_the_path() {
     let mut h = harness();
     h.press("a");
-    h.type_text("qjky");
+    h.type_text("~/qjky");
 
     assert_eq!(add_popup_text(&h), "~/qjky");
     assert!(!h.app.quit);
@@ -49,7 +102,7 @@ fn letters_bound_elsewhere_are_typed_into_the_path() {
 fn invalid_path_keeps_the_popup_open_with_an_error() {
     let mut h = harness();
     h.press("a");
-    h.type_text("missing");
+    h.type_text("~/missing");
 
     h.press("enter");
 
@@ -62,6 +115,7 @@ fn invalid_path_keeps_the_popup_open_with_an_error() {
 fn tab_completes_the_common_prefix_and_down_picks_a_candidate() {
     let mut h = harness();
     h.press("a");
+    h.type_text("~/");
 
     h.press("tab");
     assert_eq!(add_popup_text(&h), "~/");
@@ -79,9 +133,13 @@ fn paste_into_the_add_popup_appends_trimmed_text() {
     let mut h = harness();
     h.press("a");
 
-    h.paste(" code/x \n");
+    h.paste(" ~/code/x \n");
 
     assert_eq!(add_popup_text(&h), "~/code/x");
+    assert_eq!(
+        add_popup_candidates(&h),
+        (vec!["~/code/xa/".into(), "~/code/xb/".into()], None)
+    );
 }
 
 #[test]

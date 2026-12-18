@@ -14,27 +14,26 @@ pub fn draw(frame: &mut Frame, app: &App) {
     };
     let theme = &app.theme;
     match popup {
-        Popup::AddProject {
-            input,
-            completions,
-            selected,
-        } => {
-            let height = (completions.len() as u16).clamp(1, 12) + 4;
+        Popup::AddProject(popup) => {
+            let paths = &popup.candidates.paths;
+            let height = (paths.len() as u16).clamp(1, 12) + 4;
             let area = centered(frame.area(), 70, height);
             frame.render_widget(Clear, area);
+            let title = if popup.candidates.from_recent {
+                " Add project · type to search recent · / or ~ for a path · enter add "
+            } else {
+                " Add project · tab complete · enter add "
+            };
             let block = Block::bordered()
-                .title(" Add project · tab complete · enter add ")
+                .title(title)
                 .border_style(theme.border(true));
             let inner = block.inner(area);
             frame.render_widget(block, area);
             let [field, list] =
                 Layout::vertical([Constraint::Length(2), Constraint::Min(1)]).areas(inner);
-            frame.render_widget(Paragraph::new(format!("{}▏", input.text())), field);
-            let items: Vec<ListItem> = completions
-                .iter()
-                .map(|c| ListItem::new(c.as_str()))
-                .collect();
-            let mut state = ListState::default().with_selected(*selected);
+            frame.render_widget(Paragraph::new(format!("{}▏", popup.input.text())), field);
+            let items: Vec<ListItem> = paths.iter().map(|c| ListItem::new(c.as_str())).collect();
+            let mut state = ListState::default().with_selected(popup.selected);
             frame.render_stateful_widget(
                 List::new(items).highlight_style(Style::default().bg(theme.selected_bg)),
                 list,

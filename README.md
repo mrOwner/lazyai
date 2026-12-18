@@ -22,6 +22,7 @@ Today lazyai runs [Claude Code](https://code.claude.com). The architecture lets 
 ## Features
 
 - **Git branch** of each project next to its name, refreshed every two seconds.
+- **Add a project without typing its path** (`a`): the folders where you ran Claude Code lately, then [zoxide](https://github.com/ajeetdsouza/zoxide)'s, newest first. Type words to search, `ctrl+j` / `ctrl+k` to pick, `enter` to add. Text that starts with `/`, `~` or `.` is a path with `tab` completion.
 - **Projects** with live agent status. Each project shows the status of its sessions:
 
   | Icon | Status |
@@ -131,6 +132,7 @@ lazyai completions bash > ~/.local/share/bash-completion/completions/lazyai
 | `gh` (GitHub) / `glab` (GitLab) | `O`: open the MR/PR of the current branch directly | `O` opens the MR/PR search for the branch |
 | `nvim` | `e`: open the project in Neovim | the editor does not start |
 | `code` | `e`: open the project in VS Code. In VS Code run "Shell Command: Install 'code' command in PATH" | the editor does not start |
+| `zoxide` | `a`: recent directories you `cd`'d into, after the ones from Claude Code | only Claude Code folders are offered |
 | `macism` (macOS) / `xkb-switch` (Linux, X11) | `[keyboard_layout]`: switch the keyboard layout | the layout is not switched; the error is shown once |
 
 Terminal editors open in a new tab of the detected terminal: tmux, WezTerm, Ghostty, iTerm2 and Terminal.app need nothing more. kitty needs `allow_remote_control yes` in `kitty.conf`.
@@ -216,6 +218,7 @@ Default bindings:
 | `j` / `k` | move down / up |
 | `home` / `G` | first / last item |
 | `1` / `2` / `3` | focus projects / sessions / session |
+| `ctrl+l` | back to the session pane |
 | `?` | help |
 | `q` | quit |
 

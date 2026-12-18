@@ -1,12 +1,23 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use domain::ports::{Directories, ProjectRepository};
+use domain::ports::{Directories, ProjectRepository, RecentDirectories};
 use domain::{DomainError, Project, ProjectId, Result};
+
+const MAX_RECENT: usize = 100;
 
 pub struct ProjectService {
     repository: Arc<dyn ProjectRepository>,
     directories: Arc<dyn Directories>,
+    recent: Vec<Arc<dyn RecentDirectories>>,
+}
+
+/// What the add-project field offers for its text: recent directories that match
+/// the words typed, or the subdirectories of a path that starts with `/`, `~` or `.`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Candidates {
+    pub paths: Vec<String>,
+    pub from_recent: bool,
 }
 
 impl ProjectService {
@@ -14,7 +25,13 @@ impl ProjectService {
         Self {
             repository,
             directories,
+            recent: Vec::new(),
         }
+    }
+
+    pub fn with_recent(mut self, sources: Vec<Arc<dyn RecentDirectories>>) -> Self {
+        self.recent = sources;
+        self
     }
 
     pub fn list(&self) -> Result<Vec<Project>> {
@@ -40,14 +57,56 @@ impl ProjectService {
         self.repository.save_all(&projects)
     }
 
-    pub fn complete_path(&self, partial: &str) -> Vec<String> {
-        self.directories.complete(partial)
+    /// Existing directories from every recent source, in source order, without
+    /// duplicates and without the projects already added.
+    pub fn recent(&self) -> Vec<String> {
+        let projects: Vec<_> = self
+            .repository
+            .list()
+            .unwrap_or_default()
+            .into_iter()
+            .map(|p| p.path)
+            .collect();
+        let mut seen = Vec::new();
+        for path in self.recent.iter().flat_map(|source| source.recent()) {
+            let Ok(dir) = self.directories.canonical_dir(&path) else {
+                continue;
+            };
+            if !projects.contains(&dir) && !seen.contains(&dir) {
+                seen.push(dir);
+            }
+            if seen.len() == MAX_RECENT {
+                break;
+            }
+        }
+        seen.iter().map(|p| p.display().to_string()).collect()
+    }
+
+    pub fn candidates(&self, recent: &[String], text: &str) -> Candidates {
+        if text.starts_with(['/', '~', '.']) {
+            return Candidates {
+                paths: self.directories.complete(text),
+                from_recent: false,
+            };
+        }
+        let words: Vec<String> = text.split_whitespace().map(str::to_lowercase).collect();
+        Candidates {
+            paths: recent
+                .iter()
+                .filter(|path| {
+                    let path = path.to_lowercase();
+                    words.iter().all(|word| path.contains(word))
+                })
+                .cloned()
+                .collect(),
+            from_recent: true,
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use domain::testing::{IdentityDirectories, MemoryProjects};
+    use domain::testing::{FixedRecent, IdentityDirectories, MemoryProjects};
 
     use super::*;
 
@@ -117,8 +176,67 @@ mod tests {
         assert_eq!(names(&service), ["beta"]);
     }
 
+    fn with_recent(projects: &[&str], sources: &[&[&str]]) -> ProjectService {
+        ProjectService::new(
+            Arc::new(MemoryProjects::with(projects)),
+            Arc::new(IdentityDirectories),
+        )
+        .with_recent(
+            sources
+                .iter()
+                .map(|paths| Arc::new(FixedRecent::of(paths)) as Arc<dyn RecentDirectories>)
+                .collect(),
+        )
+    }
+
     #[test]
-    fn complete_path_delegates_to_the_directories() {
-        assert_eq!(service().complete_path("~/c"), ["~/ca/", "~/cb/"]);
+    fn recent_merges_sources_in_order_without_duplicates_projects_or_missing_dirs() {
+        let service = with_recent(
+            &["/w/added"],
+            &[
+                &["/w/api", "/w/added", "/w/missing", "/w/web"],
+                &["/w/web", "/w/docs"],
+            ],
+        );
+
+        assert_eq!(service.recent(), ["/w/api", "/w/web", "/w/docs"]);
+    }
+
+    #[test]
+    fn recent_stops_at_its_limit() {
+        let many: Vec<String> = (0..MAX_RECENT + 5).map(|i| format!("/w/{i}")).collect();
+        let many: Vec<&str> = many.iter().map(String::as_str).collect();
+
+        let recent = with_recent(&[], &[&many]).recent();
+
+        assert_eq!(recent.len(), MAX_RECENT);
+        assert_eq!(recent.last().unwrap(), &format!("/w/{}", MAX_RECENT - 1));
+    }
+
+    #[test]
+    fn words_filter_recent_directories_case_insensitively() {
+        let recent = [
+            "/w/Bank-API".to_string(),
+            "/w/bank-web".into(),
+            "/w/api".into(),
+        ];
+
+        let found = service().candidates(&recent, "api BANK");
+        let everything = service().candidates(&recent, "");
+
+        assert_eq!(found.paths, ["/w/Bank-API"]);
+        assert!(found.from_recent);
+        assert_eq!(everything.paths, recent);
+    }
+
+    #[test]
+    fn a_path_completes_subdirectories_instead_of_searching() {
+        let recent = ["/w/api".to_string()];
+
+        for path in ["~/c", "/w", "./x"] {
+            let candidates = service().candidates(&recent, path);
+            assert_eq!(candidates.paths, [format!("{path}a/"), format!("{path}b/")]);
+            assert!(!candidates.from_recent);
+        }
     }
 }

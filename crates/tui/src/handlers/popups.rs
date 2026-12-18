@@ -1,5 +1,3 @@
-use std::path::PathBuf;
-
 use ratatui::crossterm::event::KeyEvent;
 
 use crate::action::Action;
@@ -20,11 +18,7 @@ impl App {
             _ => None,
         };
         self.popup = match popup {
-            Popup::AddProject {
-                input,
-                completions,
-                selected,
-            } => self.add_project_key(key, action, input, completions, selected),
+            Popup::AddProject(popup) => self.add_project_key(key, action, popup),
             Popup::Confirm {
                 title,
                 message,
@@ -81,76 +75,6 @@ impl App {
         };
     }
 
-    fn add_project_key(
-        &mut self,
-        key: KeyEvent,
-        action: Option<Action>,
-        mut input: crate::input::TextInput,
-        mut completions: Vec<String>,
-        mut selected: Option<usize>,
-    ) -> Option<Popup> {
-        match action {
-            Some(Action::Cancel) => return None,
-            Some(Action::Confirm) => {
-                if let Some(choice) = selected.and_then(|i| completions.get(i)) {
-                    input.set(choice.clone());
-                    selected = None;
-                    completions = self.services.projects.complete_path(input.text());
-                } else {
-                    let path = PathBuf::from(input.text());
-                    return match self.services.projects.add(&path) {
-                        Ok(project) => {
-                            self.reload_projects();
-                            self.projects.select_where(|p| p.id == project.id);
-                            self.reload_sessions();
-                            self.info(format!("added {}", project.name));
-                            None
-                        }
-                        Err(error) => {
-                            self.error(error);
-                            Some(Popup::AddProject {
-                                input,
-                                completions,
-                                selected,
-                            })
-                        }
-                    };
-                }
-            }
-            Some(Action::Next) if !completions.is_empty() => {
-                selected = Some(selected.map_or(0, |i| (i + 1) % completions.len()));
-            }
-            Some(Action::Prev) if !completions.is_empty() => {
-                selected = Some(selected.map_or(completions.len() - 1, |i| {
-                    (i + completions.len() - 1) % completions.len()
-                }));
-            }
-            Some(Action::Complete) => {
-                let choice = selected
-                    .and_then(|i| completions.get(i))
-                    .or_else(|| (completions.len() == 1).then(|| &completions[0]))
-                    .cloned()
-                    .or_else(|| common_prefix(&completions));
-                if let Some(choice) = choice {
-                    input.set(choice);
-                }
-                selected = None;
-                completions = self.services.projects.complete_path(input.text());
-            }
-            _ => {
-                if input.handle(&key) {
-                    selected = None;
-                    completions = self.services.projects.complete_path(input.text());
-                }
-            }
-        }
-        Some(Popup::AddProject {
-            input,
-            completions,
-            selected,
-        })
-    }
-
     fn confirmed(&mut self, confirmed: Confirmed) {
         let result = match confirmed {
             Confirmed::DeleteProject(id) => self.services.projects.remove(&id).map(|()| {
@@ -180,31 +104,5 @@ impl App {
         if let Err(error) = result {
             self.error(error);
         }
-    }
-}
-
-fn common_prefix(candidates: &[String]) -> Option<String> {
-    let first = candidates.first()?;
-    let mut prefix = first.clone();
-    for candidate in &candidates[1..] {
-        let common = prefix
-            .chars()
-            .zip(candidate.chars())
-            .take_while(|(a, b)| a == b)
-            .count();
-        prefix = prefix.chars().take(common).collect();
-    }
-    Some(prefix)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::common_prefix;
-
-    #[test]
-    fn common_prefix_of_completions() {
-        let items = vec!["~/code/a/".to_string(), "~/code/ab/".to_string()];
-        assert_eq!(common_prefix(&items).as_deref(), Some("~/code/a"));
-        assert_eq!(common_prefix(&[]), None);
     }
 }

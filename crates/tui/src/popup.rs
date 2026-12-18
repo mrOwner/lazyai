@@ -1,3 +1,4 @@
+use app::services::Candidates;
 use domain::{ProjectId, Session};
 
 use crate::input::TextInput;
@@ -5,11 +6,7 @@ use crate::keymap::Context;
 
 #[derive(Debug, Clone)]
 pub enum Popup {
-    AddProject {
-        input: TextInput,
-        completions: Vec<String>,
-        selected: Option<usize>,
-    },
+    AddProject(AddProject),
     Confirm {
         title: String,
         message: String,
@@ -30,4 +27,12 @@ pub enum Confirmed {
     DeleteProject(ProjectId),
     DeleteSession(Session),
     Quit,
+}
+
+#[derive(Debug, Clone)]
+pub struct AddProject {
+    pub input: TextInput,
+    pub recent: Vec<String>,
+    pub candidates: Candidates,
+    pub selected: Option<usize>,
 }

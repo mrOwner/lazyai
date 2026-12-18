@@ -127,11 +127,16 @@ impl App {
     }
 
     fn handle_paste(&mut self, text: &str) {
-        if let Some(popup) = self.popup.as_mut() {
-            if let crate::popup::Popup::AddProject { input, .. } = popup {
-                let joined = format!("{}{}", input.text(), text.trim());
-                input.set(joined);
-            }
+        if let Some(popup) = self.popup.take() {
+            self.popup = Some(match popup {
+                crate::popup::Popup::AddProject(mut add) => {
+                    let joined = format!("{}{}", add.input.text(), text.trim());
+                    add.input.set(joined);
+                    self.refresh_candidates(&mut add);
+                    crate::popup::Popup::AddProject(add)
+                }
+                other => other,
+            });
             return;
         }
         if let Some(search) = self.search.as_mut() {

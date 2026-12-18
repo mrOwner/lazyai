@@ -1,4 +1,5 @@
 mod actions;
+mod add_project;
 mod copy;
 mod events;
 mod keys;

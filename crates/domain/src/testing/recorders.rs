@@ -3,7 +3,7 @@ use std::sync::Mutex;
 
 use crate::ports::{
     BranchReader, Clipboard, Directories, EditorLaunch, EditorLauncher, EditorSpec, KeyboardLayout,
-    Notifier, ProjectRepository, RepositoryBrowser, UrlOpener,
+    Notifier, ProjectRepository, RecentDirectories, RepositoryBrowser, UrlOpener,
 };
 use crate::{CommandSpec, DomainError, Project, Result};
 
@@ -32,6 +32,20 @@ impl ProjectRepository for MemoryProjects {
     fn save_all(&self, projects: &[Project]) -> Result<()> {
         *lock(&self.0) = projects.to_vec();
         Ok(())
+    }
+}
+
+pub struct FixedRecent(Vec<PathBuf>);
+
+impl FixedRecent {
+    pub fn of(paths: &[&str]) -> Self {
+        Self(paths.iter().map(PathBuf::from).collect())
+    }
+}
+
+impl RecentDirectories for FixedRecent {
+    fn recent(&self) -> Vec<PathBuf> {
+        self.0.clone()
     }
 }
 
