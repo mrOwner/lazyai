@@ -1,7 +1,8 @@
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use crate::action::Action;
 use crate::app::App;
+use crate::keymap::{KeyChord, KeyLayout};
 use crate::normal_mode::{Pos, jump_targets};
 use crate::normal_view::{JumpPicker, NormalView};
 
@@ -47,13 +48,11 @@ impl App {
 }
 
 fn labelled(picker: &JumpPicker, key: &KeyEvent) -> Option<Pos> {
-    let KeyCode::Char(c) = key.code else {
+    let chord = KeyLayout::to_latin(KeyChord::from_event(key));
+    let KeyCode::Char(c) = chord.code else {
         return None;
     };
-    if key
-        .modifiers
-        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
-    {
+    if !chord.modifiers.is_empty() {
         return None;
     }
     picker
@@ -71,6 +70,7 @@ fn refresh_targets(view: &mut NormalView) {
             viewport.top..viewport.bottom(),
             view.machine.cursor(),
             picker.input.text(),
+            KeyLayout::key_of,
         );
     }
 }

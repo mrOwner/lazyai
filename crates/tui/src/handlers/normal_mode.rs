@@ -3,7 +3,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use crate::action::{Action, NormalCommand};
 use crate::app::{App, Focus};
 use crate::input::encode_paste;
-use crate::keymap::{Context, KeyChord, Lookup};
+use crate::keymap::{Context, KeyChord, KeyLayout, Lookup};
 use crate::normal_mode::{Effect, Motion, ObjectKind, Search, Token, find_hints, quote};
 use crate::normal_view::{HintPicker, NormalView, SearchPrompt};
 
@@ -38,6 +38,12 @@ impl App {
         self.normal
             .as_ref()
             .is_some_and(|view| view.pane == self.focus)
+    }
+
+    /// True while text for a search or a jump is typed in normal mode.
+    pub(crate) fn normal_prompt_open(&self) -> bool {
+        self.normal_in(self.focus)
+            .is_some_and(|view| view.search.is_some() || view.jump.is_some())
     }
 
     pub(crate) fn normal_in(&self, pane: Focus) -> Option<&NormalView> {
@@ -103,7 +109,8 @@ impl App {
             self.apply_normal_effect(effect);
             return;
         }
-        view.pending.push(chord);
+        view.layout = KeyLayout::of(&chord);
+        view.pending.push(KeyLayout::to_latin(chord));
         let lookup = if view.machine.awaiting_object_kind() {
             self.keymap.normal(Context::NormalObject, &view.pending)
         } else if view.machine.awaiting_object() {
@@ -182,7 +189,11 @@ impl App {
             Effect::StartHints => {
                 if let Some(view) = self.normal.as_mut() {
                     let viewport = view.machine.viewport();
-                    let hints = find_hints(view.machine.grid(), viewport.top..viewport.bottom());
+                    let hints = find_hints(
+                        view.machine.grid(),
+                        viewport.top..viewport.bottom(),
+                        &view.label_alphabet(),
+                    );
                     if hints.is_empty() {
                         self.info("nothing to hint");
                     } else {
@@ -217,7 +228,7 @@ fn pick_hint(picker: &mut HintPicker, key: &KeyEvent, action: Option<Action>) ->
         return PickResult::Dismissed;
     };
     let as_quote = c.is_uppercase();
-    picker.typed.push(c.to_ascii_lowercase());
+    picker.typed.extend(c.to_lowercase());
     let candidates: Vec<_> = picker
         .hints
         .iter()

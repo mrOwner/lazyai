@@ -2,6 +2,7 @@ mod bindings;
 mod chord;
 mod context;
 mod defaults;
+mod layout;
 
 use std::collections::BTreeMap;
 
@@ -10,6 +11,7 @@ use app::config::KeyBinding;
 pub use bindings::{Bindings, Lookup, parse_sequence};
 pub use chord::KeyChord;
 pub use context::Context;
+pub use layout::KeyLayout;
 
 use crate::action::{Action, NormalCommand};
 use crate::named::Named;

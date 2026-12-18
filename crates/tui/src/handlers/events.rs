@@ -37,12 +37,13 @@ impl App {
     }
 
     fn sync_keyboard_layout(&mut self) {
+        let to_the_ai = self.focus == Focus::Session
+            && !self.in_normal_mode()
+            && self.active_process().is_some();
         let typing = self.embedded.is_none()
             && self.popup.is_none()
             && self.search.is_none()
-            && self.focus == Focus::Session
-            && !self.in_normal_mode()
-            && self.active_process().is_some();
+            && (to_the_ai || self.normal_prompt_open());
         if let Err(error) = self.services.layout.set_typing(typing) {
             self.error(error);
         }

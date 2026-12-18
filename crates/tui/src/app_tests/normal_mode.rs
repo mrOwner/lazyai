@@ -72,6 +72,29 @@ fn s_labels_typed_text_and_a_label_jumps_there() {
 }
 
 #[test]
+fn keys_typed_in_russian_jump_with_russian_labels_and_act_as_latin_keys() {
+    let mut h = harness();
+    h.host.set_history(&["привет мир", "прыжок тут", "❯ "]);
+    let process = h.open_new_talk();
+    h.press("ctrl+space ы");
+    h.type_text("пр");
+
+    let picker = h.app.normal.as_ref().unwrap().jump.as_ref().unwrap();
+    let labels: Vec<_> = picker
+        .targets
+        .iter()
+        .map(|t| t.label.map(|l| picker.label_layout().localize(l)))
+        .collect();
+    assert_eq!(labels, [Some('ф'), Some('в')]);
+
+    h.press("в н н");
+
+    assert_eq!(cursor(&h), crate::normal_mode::Pos::new(0, 0));
+    assert_eq!(h.clipboard.copied(), ["привет мир\n"]);
+    assert!(h.host.written(process).is_empty());
+}
+
+#[test]
 fn letters_that_follow_a_match_extend_the_jump_text() {
     let (mut h, _) = in_normal_mode_of_a_talk();
 

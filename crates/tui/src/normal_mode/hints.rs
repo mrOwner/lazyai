@@ -14,7 +14,6 @@ pub struct Hint {
     pub text: String,
 }
 
-pub(super) const ALPHABET: &str = "asdfghjklqwertyuiopzxcvbnm";
 const LOCATION: &str = r"(?::\d+(?::\d+)?)?";
 
 static PATTERNS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
@@ -77,8 +76,7 @@ fn row_targets(grid: &Grid, row: usize) -> Vec<(Pos, String)> {
     found
 }
 
-fn labels(count: usize) -> Vec<String> {
-    let letters: Vec<char> = ALPHABET.chars().collect();
+fn labels(count: usize, letters: &[char]) -> Vec<String> {
     if count <= letters.len() {
         return letters.iter().take(count).map(|c| c.to_string()).collect();
     }
@@ -89,9 +87,9 @@ fn labels(count: usize) -> Vec<String> {
         .collect()
 }
 
-/// Copy targets in the given rows. Equal texts share a label; targets nearer
-/// the bottom get labels first.
-pub fn find(grid: &Grid, rows: Range<usize>) -> Vec<Hint> {
+/// Copy targets in the given rows, labelled with letters of `alphabet`. Equal
+/// texts share a label; targets nearer the bottom get labels first.
+pub fn find(grid: &Grid, rows: Range<usize>, alphabet: &[char]) -> Vec<Hint> {
     let targets: Vec<(Pos, String)> = rows
         .take_while(|&row| row < grid.row_count())
         .flat_map(|row| row_targets(grid, row))
@@ -102,7 +100,11 @@ pub fn find(grid: &Grid, rows: Range<usize>) -> Vec<Hint> {
             order.push(text);
         }
     }
-    let by_text: HashMap<&str, String> = order.iter().copied().zip(labels(order.len())).collect();
+    let by_text: HashMap<&str, String> = order
+        .iter()
+        .copied()
+        .zip(labels(order.len(), alphabet))
+        .collect();
     targets
         .iter()
         .filter_map(|(pos, text)| {
@@ -118,10 +120,15 @@ pub fn find(grid: &Grid, rows: Range<usize>) -> Vec<Hint> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::normal_mode::LABELS;
+
+    fn latin() -> Vec<char> {
+        LABELS.chars().collect()
+    }
 
     fn texts(lines: &[&str]) -> Vec<String> {
         let grid = Grid::from_lines(lines);
-        find(&grid, 0..lines.len())
+        find(&grid, 0..lines.len(), &latin())
             .into_iter()
             .map(|h| h.text)
             .collect()
@@ -158,7 +165,7 @@ mod tests {
     #[test]
     fn labels_are_unique_per_text_and_bottom_targets_get_the_first_ones() {
         let grid = Grid::from_lines(&["/tmp/a /tmp/b", "/tmp/a"]);
-        let hints = find(&grid, 0..2);
+        let hints = find(&grid, 0..2, &latin());
         let label = |text: &str| hints.iter().find(|h| h.text == text).unwrap().label.clone();
         assert_eq!(label("/tmp/a"), "a");
         assert_eq!(label("/tmp/b"), "s");
@@ -167,7 +174,7 @@ mod tests {
 
     #[test]
     fn switches_to_two_letter_labels_when_single_letters_run_out() {
-        let all = labels(30);
+        let all = labels(30, &latin());
         assert_eq!(all.len(), 30);
         assert!(all.iter().all(|l| l.len() == 2));
         let unique: std::collections::HashSet<_> = all.iter().collect();
@@ -181,8 +188,18 @@ mod tests {
     }
 
     #[test]
+    fn labels_use_the_given_alphabet() {
+        let grid = Grid::from_lines(&["/tmp/a /tmp/b"]);
+        let labels: Vec<String> = find(&grid, 0..1, &['ф', 'ы'])
+            .into_iter()
+            .map(|h| h.label)
+            .collect();
+        assert_eq!(labels, ["ы", "ф"]);
+    }
+
+    #[test]
     fn rows_past_the_grid_are_ignored() {
         let grid = Grid::from_lines(&["/tmp/a"]);
-        assert_eq!(find(&grid, 0..5).len(), 1);
+        assert_eq!(find(&grid, 0..5, &latin()).len(), 1);
     }
 }
