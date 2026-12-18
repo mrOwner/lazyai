@@ -56,7 +56,7 @@
 # command = ["zed", "{path}"]
 
 [git_ui]
-# The git UI opened with g in the projects and sessions panes. `{path}` is the
+# The git UI opened with ctrl+g in the projects and sessions panes. `{path}` is the
 # project directory; open_in is "embedded" (full screen inside lazyai, back when
 # it exits), "tab" or "window".
 # command = ["lazygit", "-p", "{path}"]
@@ -124,14 +124,14 @@
 # focus_session = ["3", "ctrl+l"]
 # move_up = ["k", "up"]
 # move_down = ["j", "down"]
-# move_top = "home"
+# move_top = ["g g", "home"]
 # move_bottom = ["G", "end"]
 # search = "/"
 # toggle_terminal = "ctrl+/"
 # open_editor = "e"
 # open_repository = "o"
 # open_merge_request = "O"
-# open_git_ui = "g"
+# open_git_ui = "ctrl+g"
 # remote_control = "r"
 
 [keys.projects]

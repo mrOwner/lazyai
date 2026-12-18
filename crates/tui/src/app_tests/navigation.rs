@@ -25,7 +25,7 @@ fn moving_between_projects_reloads_their_sessions() {
 }
 
 #[test]
-fn list_moves_stop_at_the_edges_and_jump_with_home_and_shift_g() {
+fn list_moves_stop_at_the_edges_and_jump_with_g_g_home_shift_g_and_end() {
     let mut h = harness();
 
     h.press("k");
@@ -34,16 +34,21 @@ fn list_moves_stop_at_the_edges_and_jump_with_home_and_shift_g() {
     assert_eq!(h.selected_project(), "beta");
     h.press("j");
     assert_eq!(h.selected_project(), "beta");
+    h.press("g g");
+    assert_eq!(h.selected_project(), "alpha");
+    h.press("end");
+    assert_eq!(h.selected_project(), "beta");
     h.press("home");
     assert_eq!(h.selected_project(), "alpha");
+    assert!(h.editors.launched().is_empty());
 }
 
 #[test]
-fn g_opens_lazygit_of_the_selected_project_full_screen() {
+fn ctrl_g_opens_lazygit_of_the_selected_project_full_screen() {
     let mut h = harness();
     h.press("j");
 
-    h.press("g");
+    h.press("ctrl+g");
 
     assert_eq!(
         h.editors.launched(),
