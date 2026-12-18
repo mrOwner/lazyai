@@ -6,8 +6,8 @@ use ratatui::widgets::{Block, Paragraph};
 use crate::action::Action;
 use crate::app::{App, Focus};
 use crate::keymap::Context;
-use crate::ui::copy_overlay;
 use crate::ui::layout::inner;
+use crate::ui::normal_overlay;
 use crate::ui::screen::paint_screen;
 
 pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
@@ -21,7 +21,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         .action_keys(Context::Terminal, Action::ToggleTerminal)
         .join("/");
     let mode = app
-        .copy_in(Focus::Terminal)
+        .normal_in(Focus::Terminal)
         .map(|view| format!("{} ", view.machine.status_line()))
         .unwrap_or_default();
     let block = Block::bordered()
@@ -42,12 +42,12 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     };
     app.fit(process, content);
     if let Some(view) = app
-        .copy
+        .normal
         .as_mut()
         .filter(|view| view.pane == Focus::Terminal)
     {
         view.machine.resize(content.height as usize);
-        copy_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
+        normal_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
         return;
     }
     if let Some(screen) = app.services.host.screen(process) {

@@ -13,10 +13,10 @@ use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::supports_keyboard_enhancement;
 use ratatui::layout::Rect;
 
-use crate::copy_view::CopyView;
 use crate::event::UiEvent;
 use crate::input::TextInput;
 use crate::keymap::Keymap;
+use crate::normal_view::NormalView;
 use crate::popup::Popup;
 use crate::services::Services;
 use crate::state::FilteredList;
@@ -62,7 +62,7 @@ pub struct App {
     pub(crate) projects: FilteredList<Project>,
     pub(crate) sessions: FilteredList<SessionEntry>,
     pub(crate) active: Option<Session>,
-    pub(crate) copy: Option<CopyView>,
+    pub(crate) normal: Option<NormalView>,
     pub(crate) terminal_open: bool,
     pub(crate) embedded: Option<ProcessId>,
     pub(crate) popup: Option<Popup>,
@@ -156,7 +156,7 @@ impl App {
             projects: FilteredList::default(),
             sessions: FilteredList::default(),
             active: None,
-            copy: None,
+            normal: None,
             terminal_open: false,
             embedded: None,
             popup: None,

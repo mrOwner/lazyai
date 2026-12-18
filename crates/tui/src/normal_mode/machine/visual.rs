@@ -1,6 +1,6 @@
 use super::*;
 
-impl CopyMode {
+impl NormalMode {
     pub(super) fn feed_visual(&mut self, token: Token, kind: SelectionKind, anchor: Pos) -> Effect {
         let selection = Selection::new(anchor, self.cursor, kind);
         match token {
@@ -37,6 +37,7 @@ impl CopyMode {
             Token::NextMatch => self.repeat_match(false),
             Token::PrevMatch => self.repeat_match(true),
             Token::Hint => return self.finish(Effect::StartHints),
+            Token::Jump => return self.start_jump(),
             Token::Cancel => return self.finish(Effect::None),
             Token::ExitToInsert => return self.finish(Effect::ExitToInsert),
             Token::FocusLeft => return self.finish(Effect::FocusLeft),

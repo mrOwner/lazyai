@@ -95,7 +95,7 @@ impl App {
                     self.services.status.forget(&origin);
                     if self.active.as_ref().is_some_and(|a| a.id == session.id) {
                         self.active = None;
-                        self.copy = None;
+                        self.normal = None;
                     }
                     self.reload_sessions();
                 })

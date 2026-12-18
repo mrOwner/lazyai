@@ -105,7 +105,7 @@ fn only_enter_on_a_session_opens_the_session_pane() {
 }
 
 #[test]
-fn copy_mode_q_returns_from_the_session_to_the_last_list() {
+fn normal_mode_q_returns_from_the_session_to_the_last_list() {
     let mut h = harness();
     h.open_new_talk();
     h.press("ctrl+space q");
@@ -123,7 +123,7 @@ fn ctrl_h_leaves_the_session_and_ctrl_l_returns_to_it() {
     h.press("ctrl+l");
 
     assert_eq!(h.focus(), Focus::Session);
-    assert!(!h.app.copying());
+    assert!(!h.app.in_normal_mode());
     assert!(h.host.written(claude).is_empty());
 }
 

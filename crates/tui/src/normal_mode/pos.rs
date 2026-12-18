@@ -1,4 +1,4 @@
-/// A cell position in a [`crate::copy_mode::Grid`]: row from the top of the history, column in cells.
+/// A cell position in a [`crate::normal_mode::Grid`]: row from the top of the history, column in cells.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Pos {
     pub row: usize,

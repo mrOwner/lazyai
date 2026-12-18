@@ -1,14 +1,14 @@
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use crate::action::{Action, CopyCommand};
+use crate::action::{Action, NormalCommand};
 use crate::app::{App, Focus};
-use crate::copy_mode::{Effect, Motion, ObjectKind, Search, Token, find_hints, quote};
-use crate::copy_view::{CopyView, HintPicker, SearchPrompt};
 use crate::input::encode_paste;
 use crate::keymap::{Context, KeyChord, Lookup};
+use crate::normal_mode::{Effect, Motion, ObjectKind, Search, Token, find_hints, quote};
+use crate::normal_view::{HintPicker, NormalView, SearchPrompt};
 
 impl App {
-    pub(crate) fn enter_copy_mode(&mut self) {
+    pub(crate) fn enter_normal_mode(&mut self) {
         let (pane, process, area) = if self.focus == Focus::Terminal {
             (
                 Focus::Terminal,
@@ -25,21 +25,26 @@ impl App {
         let Some(history) = self.services.host.history(process) else {
             return;
         };
-        self.copy = Some(CopyView::new(pane, process, history, area.height as usize));
+        self.normal = Some(NormalView::new(
+            pane,
+            process,
+            history,
+            area.height as usize,
+        ));
         self.focus = pane;
     }
 
-    pub(crate) fn copying(&self) -> bool {
-        self.copy
+    pub(crate) fn in_normal_mode(&self) -> bool {
+        self.normal
             .as_ref()
             .is_some_and(|view| view.pane == self.focus)
     }
 
-    pub(crate) fn copy_in(&self, pane: Focus) -> Option<&CopyView> {
-        self.copy.as_ref().filter(|view| view.pane == pane)
+    pub(crate) fn normal_in(&self, pane: Focus) -> Option<&NormalView> {
+        self.normal.as_ref().filter(|view| view.pane == pane)
     }
 
-    pub(crate) fn handle_copy_key(&mut self, key: KeyEvent) {
+    pub(crate) fn handle_normal_key(&mut self, key: KeyEvent) {
         let chord = KeyChord::from_event(&key);
         if self.pane_action(&key) {
             return;
@@ -48,7 +53,11 @@ impl App {
             Lookup::Matched(action) => Some(action),
             _ => None,
         };
-        let Some(view) = self.copy.as_mut() else {
+        if self.jumping() {
+            self.handle_jump_key(&key, popup_action);
+            return;
+        }
+        let Some(view) = self.normal.as_mut() else {
             return;
         };
         if let Some(picker) = view.hints.as_mut() {
@@ -63,7 +72,7 @@ impl App {
                     } else {
                         Effect::Yank(text)
                     };
-                    self.apply_copy_effect(effect);
+                    self.apply_normal_effect(effect);
                 }
                 PickResult::Waiting | PickResult::Dismissed => {}
             }
@@ -91,21 +100,21 @@ impl App {
             && let Some(digit) = count_digit(&key, true)
         {
             let effect = view.machine.feed(Token::Count(digit));
-            self.apply_copy_effect(effect);
+            self.apply_normal_effect(effect);
             return;
         }
         view.pending.push(chord);
         let lookup = if view.machine.awaiting_object_kind() {
-            self.keymap.copy(Context::CopyObject, &view.pending)
+            self.keymap.normal(Context::NormalObject, &view.pending)
         } else if view.machine.awaiting_object() {
-            match self.keymap.copy(Context::CopyObject, &view.pending) {
-                Lookup::Matched(scope @ (CopyCommand::Inner | CopyCommand::Around)) => {
+            match self.keymap.normal(Context::NormalObject, &view.pending) {
+                Lookup::Matched(scope @ (NormalCommand::Inner | NormalCommand::Around)) => {
                     Lookup::Matched(scope)
                 }
-                _ => self.keymap.copy(Context::Copy, &view.pending),
+                _ => self.keymap.normal(Context::Normal, &view.pending),
             }
         } else {
-            self.keymap.copy(Context::Copy, &view.pending)
+            self.keymap.normal(Context::Normal, &view.pending)
         };
         let token = match lookup {
             Lookup::Pending => return,
@@ -119,14 +128,18 @@ impl App {
         };
         view.counting = matches!(token, Token::Count(_));
         let effect = view.machine.feed(token);
-        self.apply_copy_effect(effect);
+        self.apply_normal_effect(effect);
     }
 
     fn pane_action(&mut self, key: &KeyEvent) -> bool {
-        let Some(view) = self.copy.as_ref() else {
+        let Some(view) = self.normal.as_ref() else {
             return false;
         };
-        if view.hints.is_some() || view.search.is_some() || !view.pending.is_empty() {
+        if view.hints.is_some()
+            || view.search.is_some()
+            || view.jump.is_some()
+            || !view.pending.is_empty()
+        {
             return false;
         }
         let context = if view.pane == Focus::Terminal {
@@ -135,14 +148,14 @@ impl App {
             Context::Session
         };
         match self.keymap.action(context, &[KeyChord::from_event(key)]) {
-            Lookup::Matched(Action::CopyMode) => self.copy = None,
+            Lookup::Matched(Action::NormalMode) => self.normal = None,
             Lookup::Matched(action) => self.dispatch(action),
             _ => return false,
         }
         true
     }
 
-    fn apply_copy_effect(&mut self, effect: Effect) {
+    fn apply_normal_effect(&mut self, effect: Effect) {
         match effect {
             Effect::None => {}
             Effect::Yank(text) => match self.services.clipboard.copy(&text) {
@@ -150,7 +163,7 @@ impl App {
                 Err(error) => self.error(error),
             },
             Effect::Quote(text) => {
-                if let Some(view) = self.copy.take() {
+                if let Some(view) = self.normal.take() {
                     let modes = self.services.host.input_modes(view.process);
                     let bytes = encode_paste(&quote(&text), modes);
                     if let Err(error) = self.services.host.write(view.process, &bytes) {
@@ -159,7 +172,7 @@ impl App {
                 }
             }
             Effect::StartSearch { forward } => {
-                if let Some(view) = self.copy.as_mut() {
+                if let Some(view) = self.normal.as_mut() {
                     view.search = Some(SearchPrompt {
                         input: Default::default(),
                         forward,
@@ -167,7 +180,7 @@ impl App {
                 }
             }
             Effect::StartHints => {
-                if let Some(view) = self.copy.as_mut() {
+                if let Some(view) = self.normal.as_mut() {
                     let viewport = view.machine.viewport();
                     let hints = find_hints(view.machine.grid(), viewport.top..viewport.bottom());
                     if hints.is_empty() {
@@ -180,9 +193,10 @@ impl App {
                     }
                 }
             }
-            Effect::ExitToInsert => self.copy = None,
+            Effect::StartJump => self.start_jump(),
+            Effect::ExitToInsert => self.normal = None,
             Effect::FocusLeft => {
-                self.copy = None;
+                self.normal = None;
                 self.set_focus(self.left_focus);
             }
         }
@@ -230,8 +244,8 @@ fn count_digit(key: &KeyEvent, counting: bool) -> Option<u8> {
     }
 }
 
-fn token_for(command: CopyCommand) -> Token {
-    use CopyCommand as C;
+fn token_for(command: NormalCommand) -> Token {
+    use NormalCommand as C;
     match command {
         C::Left => Token::Motion(Motion::Left),
         C::Right => Token::Motion(Motion::Right),
@@ -265,6 +279,7 @@ fn token_for(command: CopyCommand) -> Token {
         C::NextMatch => Token::NextMatch,
         C::PrevMatch => Token::PrevMatch,
         C::Hints => Token::Hint,
+        C::Jump => Token::Jump,
         C::Cancel => Token::Cancel,
         C::Insert => Token::ExitToInsert,
         C::FocusLeft => Token::FocusLeft,

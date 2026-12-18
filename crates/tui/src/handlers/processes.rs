@@ -25,7 +25,7 @@ impl App {
         if let Some(session) = self.services.sessions.forget(process) {
             self.services.status.forget(&session.id);
             if was_active {
-                self.copy = None;
+                self.normal = None;
                 if self.focus == Focus::Session {
                     self.focus = Focus::Sessions;
                 }

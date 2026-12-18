@@ -1,18 +1,18 @@
 use super::*;
 
-fn mode_at(lines: &[&str], cursor: Pos) -> CopyMode {
-    let mut mode = CopyMode::new(Grid::from_lines(lines), 10);
+fn mode_at(lines: &[&str], cursor: Pos) -> NormalMode {
+    let mut mode = NormalMode::new(Grid::from_lines(lines), 10);
     mode.set_cursor(cursor);
     mode
 }
 
-fn feed_all(mode: &mut CopyMode, tokens: &[Token]) -> Effect {
+fn feed_all(mode: &mut NormalMode, tokens: &[Token]) -> Effect {
     tokens.iter().fold(Effect::None, |_, &t| mode.feed(t))
 }
 
 #[test]
 fn starts_on_the_last_non_blank_row_with_it_in_view() {
-    let mode = CopyMode::new(Grid::from_lines(&["a", "  b", "", ""]), 2);
+    let mode = NormalMode::new(Grid::from_lines(&["a", "  b", "", ""]), 2);
     assert_eq!(mode.cursor(), Pos::new(1, 2));
     assert_eq!(mode.viewport(), Viewport { top: 1, height: 2 });
 }
@@ -170,7 +170,7 @@ fn status_line_shows_pending_operator_and_count() {
 #[test]
 fn huge_counts_are_capped_instead_of_hanging_or_overflowing() {
     let grid = Grid::from_lines(&["one two", "three", "four"]);
-    let mut machine = CopyMode::new(grid, 3);
+    let mut machine = NormalMode::new(grid, 3);
     machine.feed(Token::Motion(Motion::Top));
     for _ in 0..25 {
         machine.feed(Token::Count(9));

@@ -35,11 +35,12 @@ Today lazyai runs [Claude Code](https://code.claude.com). The architecture lets 
   Press `f` to toggle the attention filter, which shows only projects that are done or need input.
 - **Sessions:** list, resume, create, close and delete Claude Code sessions of the selected project. Running sessions keep working in the background while you switch between them.
 - **Embedded Claude Code.** Claude runs in a real pseudo terminal inside the right pane, so every Claude feature works, including slash commands, permission prompts and `/voice` dictation.
-- **Copy mode** (`ctrl+space`), for reading and copying the transcript like in vim:
+- **Normal mode** (`ctrl+space`), for reading and copying the transcript like in vim:
   - motions and scrolling;
   - visual selection: `v`, `V`, `ctrl+v`;
   - text objects: `yiq` (inside any quotes), `yi"`, `yib`, `yic` (a whole code block from the answer), `yip` and more;
   - search with `/` `?` `n` `N`;
+  - **jump** `s`, like flash.nvim: type a few letters, matches on screen get labels, press a label to move there (in visual mode the selection follows);
   - **hint mode** `f`: labels over paths, URLs, hashes and `file:line`; type a label to copy;
   - **quote** `>`: sends the selection to Claude's prompt as a `> quote`, so you can answer it.
 - **Project terminal** (`ctrl+/`): a shell in the project directory opens at the bottom. `ctrl+/` hides it and the shell keeps running, background jobs included. `ctrl+d` ends it.
@@ -203,8 +204,8 @@ other_action = ["key", "alternative"]
   - `projects`
   - `sessions`
   - `session` (typing into Claude)
-  - `copy`
-  - `copy_object` (after an operator in copy mode)
+  - `normal`
+  - `normal_object` (after an operator in normal mode)
   - `terminal`
   - `popup`
 
@@ -251,7 +252,7 @@ Default bindings:
 
 | Key | Action |
 |---|---|
-| `ctrl+space` | copy mode |
+| `ctrl+space` | normal mode |
 | `ctrl+/` | toggle project terminal |
 | `f1` | help |
 
@@ -259,11 +260,11 @@ Default bindings:
 
 | Key | Action |
 |---|---|
-| `ctrl+space` | copy mode over the terminal output |
+| `ctrl+space` | normal mode over the terminal output |
 | `ctrl+/` | hide the terminal (the shell keeps running) |
 | `f1` | help |
 
-**copy**
+**normal**
 
 | Key | Action |
 |---|---|
@@ -275,13 +276,14 @@ Default bindings:
 | `y`, `y y`, `Y` | yank selection / line / to end of line |
 | `>` | quote the selection into the prompt of the pane |
 | `/` `?` `n` `N` | search |
+| `s` | jump: type text, then a label (`enter` = nearest match) |
 | `f` | hint mode |
 | `i` / `esc` / `ctrl+space` | back to typing |
 | `ctrl+/` | toggle project terminal |
 | `ctrl+h` / `q` | focus the lists |
 | `f1` | help |
 
-**copy_object**, after `y` or `>`:
+**normal_object**, after `y` or `>`:
 
 | Key | Action |
 |---|---|

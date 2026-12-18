@@ -1,9 +1,10 @@
 mod actions;
 mod add_project;
-mod copy;
 mod events;
 mod keys;
 mod lists;
+mod normal_jump;
+mod normal_mode;
 mod popups;
 mod processes;
 mod project_actions;

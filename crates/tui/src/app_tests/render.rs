@@ -123,15 +123,15 @@ fn running_session_screen_is_drawn_inside_the_pane_and_sized_to_it() {
 }
 
 #[test]
-fn copy_mode_shows_its_state_and_hint_labels() {
+fn normal_mode_shows_its_state_and_hint_labels() {
     let mut h = harness();
     h.host.set_history(&["see /tmp/file.txt now"]);
     h.open_new_talk();
     h.press("ctrl+space");
-    assert!(line_with(&screen(&mut h), "[3]").contains("-- COPY --"));
+    assert!(line_with(&screen(&mut h), "[3]").contains("-- NORMAL --"));
 
     h.press("f");
-    let label = h.app.copy.as_ref().unwrap().hints.as_ref().unwrap().hints[0]
+    let label = h.app.normal.as_ref().unwrap().hints.as_ref().unwrap().hints[0]
         .label
         .clone();
     let text = screen(&mut h);
@@ -140,6 +140,12 @@ fn copy_mode_shows_its_state_and_hint_labels() {
     h.press("esc /");
     h.type_text("fil");
     assert!(screen(&mut h).contains("/fil▏"));
+
+    h.press("esc s");
+    h.type_text("fi");
+    let text = screen(&mut h);
+    assert!(line_with(&text, "see ").contains("/tmp/fiae.txt"));
+    assert!(text.contains("jump: fi▏"));
 }
 
 #[test]
@@ -167,13 +173,13 @@ fn status_bar_shows_key_hints_then_messages() {
     h.open_new_talk();
     let session = screen(&mut h);
     let last = session.lines().last().unwrap();
-    assert!(last.contains("ctrl+space copy mode"));
+    assert!(last.contains("ctrl+space normal mode"));
     assert!(!last.contains("y yank"));
     h.press("ctrl+space");
     let copy = screen(&mut h);
     let last = copy.lines().last().unwrap();
     assert!(last.contains("y yank"));
-    assert!(!last.contains("copy mode"));
+    assert!(!last.contains("normal mode"));
 }
 
 #[test]

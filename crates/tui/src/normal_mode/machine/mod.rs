@@ -1,4 +1,4 @@
-use crate::copy_mode::{
+use crate::normal_mode::{
     Grid, Motion, ObjectKind, Pos, Scope, Search, Selection, SelectionKind, Viewport, apply_motion,
     find_next, select_object,
 };
@@ -8,7 +8,7 @@ mod visual;
 
 const MAX_COUNT: usize = 99_999;
 
-/// One semantic key press in copy mode, as produced by the keymap.
+/// One semantic key press in normal mode, as produced by the keymap.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Token {
     Motion(Motion),
@@ -27,6 +27,7 @@ pub enum Token {
     NextMatch,
     PrevMatch,
     Hint,
+    Jump,
     Cancel,
     ExitToInsert,
     FocusLeft,
@@ -40,6 +41,7 @@ pub enum Effect {
     Quote(String),
     StartSearch { forward: bool },
     StartHints,
+    StartJump,
     ExitToInsert,
     FocusLeft,
 }
@@ -69,7 +71,7 @@ enum Mode {
 /// Vim grammar over a frozen [`Grid`]: `[count] motion`, `y{motion}`, `yy`,
 /// `y{i|a}{object}`, `>` as a quoting operator, and visual modes.
 #[derive(Debug, Clone)]
-pub struct CopyMode {
+pub struct NormalMode {
     grid: Grid,
     cursor: Pos,
     viewport: Viewport,
@@ -78,7 +80,7 @@ pub struct CopyMode {
     last_search: Option<Search>,
 }
 
-impl CopyMode {
+impl NormalMode {
     pub fn new(grid: Grid, viewport_height: usize) -> Self {
         let row = grid.last_non_blank_row();
         let cursor = Pos::new(row, grid.indentation(row));
@@ -128,7 +130,7 @@ impl CopyMode {
         }
     }
 
-    /// True when `i`/`a` mean inner/around rather than leaving copy mode:
+    /// True when `i`/`a` mean inner/around rather than leaving normal mode:
     /// an operator is pending or a visual mode is active.
     pub fn awaiting_object(&self) -> bool {
         matches!(self.mode, Mode::PendingOperator(_) | Mode::Visual { .. })
@@ -158,7 +160,7 @@ impl CopyMode {
             SelectionKind::Block => "-- VISUAL BLOCK --",
         };
         match self.mode {
-            Mode::Normal => format!("-- COPY -- {count}").trim_end().to_string(),
+            Mode::Normal => format!("-- NORMAL -- {count}").trim_end().to_string(),
             Mode::Visual { kind, .. } => format!("{} {count}", visual(kind)).trim_end().to_string(),
             Mode::VisualObject { kind, scope: s, .. } => format!("{} {}", visual(kind), scope(s)),
             Mode::PendingOperator(o) => format!("{count}{}", op(o)),
@@ -205,6 +207,7 @@ impl CopyMode {
             Token::NextMatch => self.repeat_match(false),
             Token::PrevMatch => self.repeat_match(true),
             Token::Hint => return self.finish(Effect::StartHints),
+            Token::Jump => return self.start_jump(),
             Token::Cancel | Token::ExitToInsert => return self.finish(Effect::ExitToInsert),
             Token::FocusLeft => return self.finish(Effect::FocusLeft),
             Token::Inner | Token::Around | Token::Object(_) => {}

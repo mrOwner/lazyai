@@ -9,7 +9,7 @@ named_enum! {
         Session => "session",
         Terminal => "terminal",
         Popup => "popup",
-        Copy => "copy",
-        CopyObject => "copy_object",
+        Normal => "normal",
+        NormalObject => "normal_object",
     }
 }

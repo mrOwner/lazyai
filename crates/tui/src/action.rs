@@ -1,7 +1,7 @@
 use crate::named::named_enum;
 
 named_enum! {
-    /// Everything a key can ask the application to do outside copy mode.
+    /// Everything a key can ask the application to do outside normal mode.
     Action {
         Quit => "quit",
         Help => "help",
@@ -29,7 +29,7 @@ named_enum! {
         NewSession => "new_session",
         DeleteSession => "delete_session",
         CloseSession => "close_session",
-        CopyMode => "copy_mode",
+        NormalMode => "normal_mode",
         ToggleTerminal => "toggle_terminal",
         Confirm => "confirm",
         Cancel => "cancel",
@@ -42,8 +42,8 @@ named_enum! {
 }
 
 named_enum! {
-    /// Copy mode commands; translated into the copy mode grammar.
-    CopyCommand {
+    /// Normal mode commands; translated into the normal mode grammar.
+    NormalCommand {
         Left => "left",
         Right => "right",
         Up => "up",
@@ -76,6 +76,7 @@ named_enum! {
         NextMatch => "next_match",
         PrevMatch => "prev_match",
         Hints => "hints",
+        Jump => "jump",
         Cancel => "cancel",
         Insert => "insert",
         FocusLeft => "focus_left",

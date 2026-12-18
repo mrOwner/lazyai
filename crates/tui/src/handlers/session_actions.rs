@@ -33,7 +33,7 @@ impl App {
                 }
                 if was_active {
                     self.active = None;
-                    self.copy = None;
+                    self.normal = None;
                 }
                 self.reload_sessions();
                 self.info(format!("closed \"{}\"; enter resumes it", session.title));
@@ -79,7 +79,7 @@ impl App {
         match self.services.sessions.open(session, self.session_size()) {
             Ok(_) => {
                 self.active = Some(session.clone());
-                self.copy = None;
+                self.normal = None;
                 self.reload_sessions();
                 self.set_focus(Focus::Session);
             }
@@ -95,7 +95,7 @@ impl App {
         match self.services.sessions.create(&project, self.session_size()) {
             Ok((session, _)) => {
                 self.active = Some(session.clone());
-                self.copy = None;
+                self.normal = None;
                 self.reload_sessions();
                 self.sessions.select_where(|e| e.session.id == session.id);
                 self.set_focus(Focus::Session);

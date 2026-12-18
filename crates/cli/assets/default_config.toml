@@ -83,13 +83,13 @@
 # done = "green"                 # status icon: finished its turn
 # idle = "darkgray"              # status icon: idle, and placeholder texts
 # needs_input = "magenta"        # status icon: asks a question
-# copy_cursor = "yellow"         # cursor and mode line of copy mode
-# selection = "#4c566a"          # visual selection in copy mode
+# normal_cursor = "yellow"         # cursor and mode line of normal mode
+# selection = "#4c566a"          # visual selection in normal mode
 # hint = "#ebcb8b"               # hint labels and keys in the status bar
 
 [keyboard_layout]
 # Switches the system keyboard layout: `english` while keys are commands (lists,
-# copy mode, terminal, popups), and back to the layout you typed with whenever
+# normal mode, terminal, popups), and back to the layout you typed with whenever
 # you type to the AI again. Needs a tool that reads and selects the layout:
 #   macOS: macism (brew install laishulu/homebrew/macism); ids like
 #          com.apple.keylayout.ABC, com.apple.keylayout.Russian
@@ -109,7 +109,7 @@
 #
 # Contexts: global (fallback for the projects and sessions panes), projects,
 # sessions, session (the Claude pane; unbound keys go to Claude), terminal
-# (unbound keys go to the shell), popup, copy (copy mode), copy_object (after an
+# (unbound keys go to the shell), popup, normal (normal mode), normal_object (after an
 # operator such as y or >, or in visual mode: i/a and text objects).
 
 [keys.global]
@@ -148,13 +148,13 @@
 # attention_filter = "f"
 
 [keys.session]
-# copy_mode = "ctrl+space"
+# normal_mode = "ctrl+space"
 # toggle_terminal = "ctrl+/"
 # help = "f1"
 
 [keys.terminal]
 # toggle_terminal = "ctrl+/"
-# copy_mode = "ctrl+space"
+# normal_mode = "ctrl+space"
 # help = "f1"
 
 [keys.popup]
@@ -166,7 +166,7 @@
 # yes = "y"
 # no = "n"
 
-[keys.copy]
+[keys.normal]
 # left = ["h", "left"]
 # right = ["l", "right"]
 # up = ["k", "up"]
@@ -199,11 +199,12 @@
 # next_match = "n"
 # prev_match = "N"
 # hints = "f"
+# jump = "s"
 # cancel = "esc"
 # insert = ["i", "a"]
 # focus_left = ["ctrl+h", "q"]
 
-[keys.copy_object]
+[keys.normal_object]
 # inner = "i"
 # around = "a"
 # word = "w"

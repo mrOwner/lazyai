@@ -247,7 +247,7 @@ fn switched_session_exit_and_focus_still_work() {
 
     h.exited(process);
 
-    assert!(h.app.copy.is_none());
+    assert!(h.app.normal.is_none());
     assert_eq!(h.focus(), Focus::Sessions);
 }
 

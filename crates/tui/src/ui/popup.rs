@@ -78,14 +78,14 @@ pub fn draw(frame: &mut Frame, app: &App) {
             let mut lines = section(app, *context);
             if !matches!(
                 context,
-                Context::Copy | Context::Session | Context::Terminal
+                Context::Normal | Context::Session | Context::Terminal
             ) {
                 lines.push(Line::default());
                 lines.extend(section(app, Context::Global));
             }
-            if *context == Context::Copy {
+            if *context == Context::Normal {
                 lines.push(Line::default());
-                lines.extend(section(app, Context::CopyObject));
+                lines.extend(section(app, Context::NormalObject));
             }
             let area = centered(frame.area(), 70, frame.area().height.saturating_sub(4));
             frame.render_widget(Clear, area);

@@ -41,7 +41,7 @@ impl App {
             && self.popup.is_none()
             && self.search.is_none()
             && self.focus == Focus::Session
-            && !self.copying()
+            && !self.in_normal_mode()
             && self.active_process().is_some();
         if let Err(error) = self.services.layout.set_typing(typing) {
             self.error(error);
@@ -146,7 +146,7 @@ impl App {
         }
         let target = match self.focus {
             _ if self.embedded.is_some() => self.embedded,
-            _ if self.copying() => None,
+            _ if self.in_normal_mode() => None,
             Focus::Terminal => self.terminal_process(),
             Focus::Session => self.active_process(),
             _ => None,

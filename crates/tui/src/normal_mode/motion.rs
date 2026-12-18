@@ -1,5 +1,5 @@
-use crate::copy_mode::grid::CONTINUATION;
-use crate::copy_mode::{Grid, Pos, Viewport};
+use crate::normal_mode::grid::CONTINUATION;
+use crate::normal_mode::{Grid, Pos, Viewport};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Motion {

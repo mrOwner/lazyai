@@ -1,8 +1,9 @@
-//! Vim-like copy mode over a terminal history: motions, text objects,
-//! visual selection, search, hints and quoting. Pure logic, no rendering.
+//! Vim-like normal mode over a terminal history: motions, text objects,
+//! visual selection, search, jumps, hints and quoting. Pure logic, no rendering.
 
 mod grid;
 mod hints;
+mod jump;
 mod machine;
 mod motion;
 mod pos;
@@ -14,7 +15,8 @@ mod viewport;
 
 pub use grid::Grid;
 pub use hints::{Hint, find as find_hints};
-pub use machine::{CopyMode, Effect, Token};
+pub use jump::{JumpTarget, jump_targets};
+pub use machine::{Effect, NormalMode, Token};
 pub use motion::{Motion, apply as apply_motion};
 pub use pos::Pos;
 pub use quote::quote;

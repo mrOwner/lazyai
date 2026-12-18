@@ -1,9 +1,9 @@
 mod branches;
-mod copy;
 mod harness;
 mod hooks;
 mod layout;
 mod navigation;
+mod normal_mode;
 mod popups;
 mod render;
 mod sessions;

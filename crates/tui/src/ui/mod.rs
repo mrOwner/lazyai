@@ -1,6 +1,6 @@
-mod copy_overlay;
 pub mod layout;
 mod lists;
+mod normal_overlay;
 mod popup;
 mod screen;
 mod session_view;

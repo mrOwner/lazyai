@@ -90,7 +90,7 @@ fn bound_keys_in_the_session_pane_are_not_forwarded() {
     h.press("ctrl+space");
 
     assert!(h.host.written(process).is_empty());
-    assert!(h.app.copy.is_some());
+    assert!(h.app.normal.is_some());
 }
 
 #[test]

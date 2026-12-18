@@ -1,9 +1,19 @@
 use super::*;
 
-impl CopyMode {
+impl NormalMode {
     pub(super) fn start_search(&mut self, forward: bool) -> Effect {
         self.count = None;
         Effect::StartSearch { forward }
+    }
+
+    pub(super) fn start_jump(&mut self) -> Effect {
+        self.count = None;
+        Effect::StartJump
+    }
+
+    /// Moves the cursor to a jump target; in a visual mode the selection follows.
+    pub fn jump_to(&mut self, pos: Pos) {
+        self.set_cursor(pos);
     }
 
     pub(super) fn repeat_match(&mut self, reverse: bool) {

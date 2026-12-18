@@ -1,7 +1,7 @@
 use std::ops::Range;
 
-use crate::copy_mode::grid::CONTINUATION;
-use crate::copy_mode::{Grid, Pos};
+use crate::normal_mode::grid::CONTINUATION;
+use crate::normal_mode::{Grid, Pos};
 
 /// A literal search with smart case: case-insensitive unless the pattern has an uppercase letter.
 #[derive(Debug, Clone, PartialEq, Eq)]

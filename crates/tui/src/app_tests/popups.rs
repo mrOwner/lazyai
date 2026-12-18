@@ -194,7 +194,7 @@ fn o_and_shift_o_open_the_selected_projects_repository_and_merge_request() {
 }
 
 #[test]
-fn f1_shows_help_for_the_session_and_for_copy_mode() {
+fn f1_shows_help_for_the_session_and_for_normal_mode() {
     let mut h = harness();
     let claude = h.open_new_talk();
 
@@ -210,7 +210,7 @@ fn f1_shows_help_for_the_session_and_for_copy_mode() {
     assert!(matches!(
         h.app.popup,
         Some(crate::popup::Popup::Help {
-            context: crate::keymap::Context::Copy,
+            context: crate::keymap::Context::Normal,
             ..
         })
     ));

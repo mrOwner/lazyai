@@ -11,14 +11,14 @@ pub use bindings::{Bindings, Lookup, parse_sequence};
 pub use chord::KeyChord;
 pub use context::Context;
 
-use crate::action::{Action, CopyCommand};
+use crate::action::{Action, NormalCommand};
 use crate::named::Named;
 
 /// All key bindings: built-in defaults overridden by the user's `[keys.*]` tables.
 #[derive(Debug, Clone, Default)]
 pub struct Keymap {
     actions: BTreeMap<&'static str, Bindings<Action>>,
-    copy: BTreeMap<&'static str, Bindings<CopyCommand>>,
+    normal: BTreeMap<&'static str, Bindings<NormalCommand>>,
 }
 
 impl Keymap {
@@ -70,8 +70,8 @@ impl Keymap {
             .unwrap_or(Lookup::NoMatch)
     }
 
-    pub fn copy(&self, context: Context, pressed: &[KeyChord]) -> Lookup<CopyCommand> {
-        self.copy
+    pub fn normal(&self, context: Context, pressed: &[KeyChord]) -> Lookup<NormalCommand> {
+        self.normal
             .get(context.name())
             .map(|b| b.lookup(pressed))
             .unwrap_or(Lookup::NoMatch)
@@ -86,8 +86,8 @@ impl Keymap {
 
     pub fn describe(&self, context: Context) -> Vec<(String, &'static str)> {
         let mut lines: Vec<(String, &'static str)> = match context {
-            Context::Copy | Context::CopyObject => self
-                .copy
+            Context::Normal | Context::NormalObject => self
+                .normal
                 .get(context.name())
                 .map(|b| b.entries().map(|(k, c)| (render(k), c.name())).collect())
                 .unwrap_or_default(),
@@ -117,10 +117,10 @@ impl Keymap {
             .map(|k| parse_sequence(k))
             .collect::<Result<Vec<_>, _>>()?;
         match context {
-            Context::Copy | Context::CopyObject => {
-                let command = CopyCommand::from_name(name)
-                    .ok_or_else(|| format!("unknown copy command {name:?}"))?;
-                let bindings = self.copy.entry(context.name()).or_default();
+            Context::Normal | Context::NormalObject => {
+                let command = NormalCommand::from_name(name)
+                    .ok_or_else(|| format!("unknown normal mode command {name:?}"))?;
+                let bindings = self.normal.entry(context.name()).or_default();
                 bindings.unbind_target(&command);
                 for sequence in sequences {
                     bindings.bind(sequence, command);
@@ -163,8 +163,8 @@ mod tests {
             Lookup::Matched(Action::AddProject)
         );
         assert_eq!(
-            keymap.copy(Context::Copy, &press("g g")),
-            Lookup::Matched(CopyCommand::Top)
+            keymap.normal(Context::Normal, &press("g g")),
+            Lookup::Matched(NormalCommand::Top)
         );
     }
 
@@ -239,12 +239,12 @@ mod tests {
         );
         assert!(
             keymap
-                .describe(Context::Copy)
+                .describe(Context::Normal)
                 .contains(&("g g".to_string(), "top"))
         );
         assert!(
             keymap
-                .describe(Context::CopyObject)
+                .describe(Context::NormalObject)
                 .contains(&("(, ), b".to_string(), "paren"))
         );
     }
@@ -262,22 +262,22 @@ mod tests {
     }
 
     #[test]
-    fn copy_contexts_take_copy_command_names() {
+    fn normal_mode_contexts_take_its_command_names() {
         let user = BTreeMap::from([(
-            "copy".to_string(),
+            "normal".to_string(),
             BTreeMap::from([("yank".to_string(), KeyBinding::One("Y".into()))]),
         )]);
 
         let keymap = Keymap::from_config(&user).unwrap();
 
         assert_eq!(
-            keymap.copy(Context::Copy, &press("Y")),
-            Lookup::Matched(CopyCommand::Yank)
+            keymap.normal(Context::Normal, &press("Y")),
+            Lookup::Matched(NormalCommand::Yank)
         );
-        assert_eq!(keymap.copy(Context::Copy, &press("y")), Lookup::NoMatch);
+        assert_eq!(keymap.normal(Context::Normal, &press("y")), Lookup::NoMatch);
         assert!(
             Keymap::from_config(&BTreeMap::from([(
-                "copy".to_string(),
+                "normal".to_string(),
                 BTreeMap::from([("quit".to_string(), KeyBinding::One("x".into()))]),
             )]))
             .is_err()

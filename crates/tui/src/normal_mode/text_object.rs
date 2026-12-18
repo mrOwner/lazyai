@@ -1,5 +1,5 @@
-use crate::copy_mode::motion::{CharClass, class_of};
-use crate::copy_mode::{Grid, Pos, Selection, SelectionKind};
+use crate::normal_mode::motion::{CharClass, class_of};
+use crate::normal_mode::{Grid, Pos, Selection, SelectionKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ObjectKind {

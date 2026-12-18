@@ -37,7 +37,7 @@ impl App {
             Action::NewSession => self.new_session(),
             Action::DeleteSession => self.confirm_delete_session(),
             Action::CloseSession => self.close_session(),
-            Action::CopyMode => self.enter_copy_mode(),
+            Action::NormalMode => self.enter_normal_mode(),
             Action::ToggleTerminal => self.toggle_terminal(),
             Action::Confirm
             | Action::Cancel
@@ -53,7 +53,7 @@ impl App {
         match self.focus {
             Focus::Projects => Context::Projects,
             Focus::Sessions => Context::Sessions,
-            _ if self.copying() => Context::Copy,
+            _ if self.in_normal_mode() => Context::Normal,
             Focus::Session => Context::Session,
             Focus::Terminal => Context::Terminal,
         }
@@ -62,7 +62,7 @@ impl App {
     pub(crate) fn set_focus(&mut self, focus: Focus) {
         if matches!(focus, Focus::Projects | Focus::Sessions) {
             self.left_focus = focus;
-            self.copy = None;
+            self.normal = None;
         }
         self.focus = focus;
         if focus == Focus::Session

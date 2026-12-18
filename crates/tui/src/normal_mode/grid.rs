@@ -1,7 +1,7 @@
 use domain::ports::History;
 use unicode_width::UnicodeWidthChar;
 
-use crate::copy_mode::Pos;
+use crate::normal_mode::Pos;
 
 pub(crate) const CONTINUATION: char = '\0';
 

@@ -2,13 +2,13 @@
 
 pub mod action;
 mod app;
-pub mod copy_mode;
-mod copy_view;
 mod event;
 mod handlers;
 pub mod input;
 pub mod keymap;
 mod named;
+pub mod normal_mode;
+mod normal_view;
 mod popup;
 mod services;
 pub mod state;

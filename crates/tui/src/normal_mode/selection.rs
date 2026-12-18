@@ -1,4 +1,4 @@
-use crate::copy_mode::{Grid, Pos};
+use crate::normal_mode::{Grid, Pos};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SelectionKind {

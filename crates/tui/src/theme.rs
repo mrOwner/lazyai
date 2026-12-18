@@ -11,7 +11,7 @@ pub struct Theme {
     pub done: Color,
     pub idle: Color,
     pub needs_input: Color,
-    pub copy_cursor: Color,
+    pub normal_cursor: Color,
     pub selection: Color,
     pub hint: Color,
 }
@@ -33,7 +33,7 @@ impl Theme {
             done: color("done", &config.done),
             idle: color("idle", &config.idle),
             needs_input: color("needs_input", &config.needs_input),
-            copy_cursor: color("copy_cursor", &config.copy_cursor),
+            normal_cursor: color("normal_cursor", &config.normal_cursor),
             selection: color("selection", &config.selection),
             hint: color("hint", &config.hint),
         };

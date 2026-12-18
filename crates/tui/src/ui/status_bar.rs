@@ -39,9 +39,9 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
             spans.push(Span::raw(format!(" {label}  ")));
         }
     }
-    if context == Context::Copy {
+    if context == Context::Normal {
         spans.push(Span::raw(
-            "y yank  > quote  f hints  / search  v visual  esc back  f1 all keys",
+            "y yank  > quote  s jump  f hints  / search  v visual  esc back  f1 all keys",
         ));
     }
     frame.render_widget(Paragraph::new(Line::from(spans)), area);
@@ -88,12 +88,12 @@ fn hints(context: Context) -> &'static [(Action, &'static str)] {
             (Action::Help, "help"),
         ],
         Context::Session => &[
-            (Action::CopyMode, "copy mode"),
+            (Action::NormalMode, "normal mode"),
             (Action::ToggleTerminal, "terminal"),
             (Action::Help, "help"),
         ],
         Context::Terminal => &[
-            (Action::CopyMode, "copy mode"),
+            (Action::NormalMode, "normal mode"),
             (Action::ToggleTerminal, "hide terminal"),
             (Action::Help, "help"),
         ],

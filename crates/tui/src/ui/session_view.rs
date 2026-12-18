@@ -5,8 +5,8 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Paragraph, Wrap};
 
 use crate::app::{App, Focus};
-use crate::ui::copy_overlay;
 use crate::ui::layout::inner;
+use crate::ui::normal_overlay;
 use crate::ui::screen::paint_screen;
 use crate::ui::status_icon::status_icon;
 
@@ -23,11 +23,11 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     } else {
         title.push(Span::raw("Session "));
     }
-    if let Some(view) = app.copy_in(Focus::Session) {
+    if let Some(view) = app.normal_in(Focus::Session) {
         title.push(Span::styled(
             format!(" {} ", view.machine.status_line()),
             Style::default()
-                .fg(app.theme.copy_cursor)
+                .fg(app.theme.normal_cursor)
                 .add_modifier(Modifier::BOLD),
         ));
     }
@@ -48,9 +48,13 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     };
     app.fit(process, content);
 
-    if let Some(view) = app.copy.as_mut().filter(|view| view.pane == Focus::Session) {
+    if let Some(view) = app
+        .normal
+        .as_mut()
+        .filter(|view| view.pane == Focus::Session)
+    {
         view.machine.resize(content.height as usize);
-        copy_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
+        normal_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
         return;
     }
     if let Some(screen) = app.services.host.screen(process) {

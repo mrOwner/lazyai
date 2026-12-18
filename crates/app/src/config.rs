@@ -187,7 +187,7 @@ pub struct ThemeConfig {
     pub done: String,
     pub idle: String,
     pub needs_input: String,
-    pub copy_cursor: String,
+    pub normal_cursor: String,
     pub selection: String,
     pub hint: String,
 }
@@ -202,7 +202,7 @@ impl Default for ThemeConfig {
             done: "green".into(),
             idle: "darkgray".into(),
             needs_input: "magenta".into(),
-            copy_cursor: "yellow".into(),
+            normal_cursor: "yellow".into(),
             selection: "#4c566a".into(),
             hint: "#ebcb8b".into(),
         }

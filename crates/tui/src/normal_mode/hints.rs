@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use crate::copy_mode::{Grid, Pos};
+use crate::normal_mode::{Grid, Pos};
 
 /// Something worth copying on screen, with the label to type to pick it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,7 +14,7 @@ pub struct Hint {
     pub text: String,
 }
 
-const ALPHABET: &str = "asdfghjklqwertyuiopzxcvbnm";
+pub(super) const ALPHABET: &str = "asdfghjklqwertyuiopzxcvbnm";
 const LOCATION: &str = r"(?::\d+(?::\d+)?)?";
 
 static PATTERNS: LazyLock<Vec<Regex>> = LazyLock::new(|| {

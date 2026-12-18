@@ -1,4 +1,4 @@
-use crate::copy_mode::Pos;
+use crate::normal_mode::Pos;
 
 /// The rows of the grid currently on screen.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
