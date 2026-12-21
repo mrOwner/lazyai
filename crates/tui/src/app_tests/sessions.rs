@@ -317,10 +317,41 @@ fn moving_over_running_sessions_previews_them_without_opening() {
     assert_eq!(h.focus(), Focus::Sessions);
 
     h.press("1");
+    assert_eq!(h.app.shown_process(), Some(new_talk));
+    h.press("j");
     assert_eq!(h.app.shown_process(), Some(old_talk));
+    h.press("k");
+    assert_eq!(h.app.shown_process(), Some(new_talk));
 
     h.press("2 c");
     assert_eq!(shown(&h).as_deref(), Some("old talk"));
     assert_eq!(h.app.shown_process(), Some(old_talk));
     assert!(h.host.written(new_talk).is_empty());
+}
+
+#[test]
+fn ctrl_l_opens_the_previewed_session() {
+    let mut h = harness();
+    let new_talk = h.open_new_talk();
+    h.press("ctrl+space q j enter");
+    h.press("ctrl+space q k");
+
+    h.press("ctrl+l");
+
+    assert_eq!(h.focus(), Focus::Session);
+    assert_eq!(h.active_process(), new_talk);
+    assert_eq!(h.app.active.as_ref().unwrap().title, "new talk");
+}
+
+#[test]
+fn ctrl_l_from_the_projects_opens_the_session_they_preview() {
+    let mut h = harness();
+    let new_talk = h.open_new_talk();
+    h.press("ctrl+space q j enter");
+    h.press("ctrl+space q k 1");
+
+    h.press("ctrl+l");
+
+    assert_eq!(h.active_process(), new_talk);
+    assert_eq!(h.focus(), Focus::Session);
 }

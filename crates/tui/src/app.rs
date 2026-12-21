@@ -227,8 +227,8 @@ impl App {
             .and_then(|s| self.services.sessions.process(s))
     }
 
-    fn previewed_session(&self) -> Option<&Session> {
-        if self.focus != Focus::Sessions {
+    pub(crate) fn previewed_session(&self) -> Option<&Session> {
+        if !matches!(self.focus, Focus::Projects | Focus::Sessions) {
             return None;
         }
         let session = &self.sessions.selected()?.session;
