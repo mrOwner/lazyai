@@ -7,7 +7,7 @@ use ratatui::widgets::{Block, Paragraph, Wrap};
 use crate::app::{App, Focus};
 use crate::ui::layout::inner;
 use crate::ui::normal_overlay;
-use crate::ui::screen::paint_screen;
+use crate::ui::screen::{bottom_anchored, paint_screen};
 use crate::ui::status_icon::status_icon;
 
 pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
@@ -57,7 +57,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
         normal_overlay::draw(frame.buffer_mut(), content, view, &app.theme);
         return;
     }
-    if let Some(screen) = app.services.host.screen(process) {
+    if let Some(screen) = bottom_anchored(app.services.host.as_ref(), process) {
         paint_screen(frame.buffer_mut(), content, &screen);
         if focused
             && app.popup.is_none()

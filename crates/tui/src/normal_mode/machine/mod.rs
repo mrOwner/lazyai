@@ -84,11 +84,10 @@ impl NormalMode {
     pub fn new(grid: Grid, viewport_height: usize) -> Self {
         let row = grid.last_non_blank_row();
         let cursor = Pos::new(row, grid.indentation(row));
-        let mut viewport = Viewport {
-            top: grid.row_count().saturating_sub(viewport_height),
+        let viewport = Viewport {
+            top: bottom_top(&grid, viewport_height),
             height: viewport_height,
         };
-        viewport.scroll_to_contain(cursor);
         Self {
             grid,
             cursor,
@@ -109,6 +108,26 @@ impl NormalMode {
 
     pub fn viewport(&self) -> Viewport {
         self.viewport
+    }
+
+    /// Scrolls the view `lines` rows (negative is up), no further down than
+    /// where the last text sits at the bottom; the cursor stays in view.
+    pub fn scroll(&mut self, lines: isize) {
+        let lowest = bottom_top(&self.grid, self.viewport.height);
+        self.viewport.top = self.viewport.top.saturating_add_signed(lines).min(lowest);
+        let last_row = self.grid.row_count().saturating_sub(1);
+        let row = self.cursor.row.clamp(
+            self.viewport.top,
+            (self.viewport.bottom() - 1).min(last_row),
+        );
+        if row != self.cursor.row {
+            self.cursor = Pos::new(row, self.grid.indentation(row));
+        }
+    }
+
+    /// True when the last text is at the bottom of the view or above it.
+    pub fn at_bottom(&self) -> bool {
+        self.viewport.top >= bottom_top(&self.grid, self.viewport.height)
     }
 
     pub fn search(&self) -> Option<&Search> {
@@ -342,3 +361,7 @@ impl NormalMode {
 
 #[cfg(test)]
 mod tests;
+
+fn bottom_top(grid: &Grid, height: usize) -> usize {
+    (grid.last_non_blank_row() + 1).saturating_sub(height.max(1))
+}

@@ -13,6 +13,7 @@ impl App {
             UiEvent::Terminal(Event::Key(key)) if key.kind != KeyEventKind::Release => {
                 self.handle_key(key)
             }
+            UiEvent::Terminal(Event::Mouse(mouse)) => self.handle_mouse(mouse),
             UiEvent::Terminal(Event::Paste(text)) => self.handle_paste(&text),
             UiEvent::Terminal(Event::FocusGained) => {
                 self.app_focused = true;

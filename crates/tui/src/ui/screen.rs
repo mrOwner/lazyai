@@ -1,4 +1,5 @@
-use domain::{Cell, CellStyle, Color as TermColor, Screen};
+use domain::ports::ProcessHost;
+use domain::{Cell, CellStyle, Color as TermColor, ProcessId, Screen};
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -6,6 +7,27 @@ use ratatui::style::{Color, Modifier, Style};
 /// Paints a terminal screen into the buffer, clipped to `area`.
 pub fn paint_screen(buffer: &mut Buffer, area: Rect, screen: &Screen) {
     paint_rows(buffer, area, screen.rows.iter().map(Vec::as_slice));
+}
+
+/// The screen of `process` with the blank rows under its text filled from the
+/// scrollback, so the text sits at the bottom of the pane.
+pub fn bottom_anchored(host: &dyn ProcessHost, process: ProcessId) -> Option<Screen> {
+    let screen = host.screen(process)?;
+    match blank_rows_below(&screen) {
+        0 => Some(screen),
+        blank => host.scrolled_screen(process, blank),
+    }
+}
+
+fn blank_rows_below(screen: &Screen) -> usize {
+    let last_text = screen
+        .rows
+        .iter()
+        .rposition(|row| row.iter().any(|cell| !cell.text.trim().is_empty()));
+    let cursor = screen.cursor.map(|(row, _)| usize::from(row));
+    last_text
+        .max(cursor)
+        .map_or(0, |row| screen.rows.len().saturating_sub(row + 1))
 }
 
 pub fn paint_rows<'a>(buffer: &mut Buffer, area: Rect, rows: impl Iterator<Item = &'a [Cell]>) {

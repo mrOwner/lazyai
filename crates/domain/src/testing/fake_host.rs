@@ -13,6 +13,7 @@ struct State {
     killed: Vec<ProcessId>,
     resized: Vec<(ProcessId, TermSize)>,
     history: Vec<String>,
+    scrollback: Vec<String>,
     modes: InputModes,
 }
 
@@ -53,6 +54,11 @@ impl FakeHost {
         self.lock().history = lines.iter().map(|l| l.to_string()).collect();
     }
 
+    /// Lines scrolled off the top of the screen, oldest first.
+    pub fn set_scrollback(&self, lines: &[&str]) {
+        self.lock().scrollback = lines.iter().map(|l| l.to_string()).collect();
+    }
+
     pub fn set_modes(&self, modes: InputModes) {
         self.lock().modes = modes;
     }
@@ -62,19 +68,22 @@ impl FakeHost {
     }
 
     fn rows(&self) -> Vec<Vec<Cell>> {
-        self.lock()
-            .history
-            .iter()
-            .map(|line| {
-                line.chars()
-                    .map(|c| Cell {
-                        text: c.to_string(),
-                        ..Cell::default()
-                    })
-                    .collect()
-            })
-            .collect()
+        cells(&self.lock().history)
     }
+}
+
+fn cells(lines: &[String]) -> Vec<Vec<Cell>> {
+    lines
+        .iter()
+        .map(|line| {
+            line.chars()
+                .map(|c| Cell {
+                    text: c.to_string(),
+                    ..Cell::default()
+                })
+                .collect()
+        })
+        .collect()
 }
 
 impl ProcessHost for FakeHost {
@@ -123,10 +132,38 @@ impl ProcessHost for FakeHost {
         })
     }
 
+    fn scrolled_screen(&self, id: ProcessId, lines: usize) -> Option<Screen> {
+        if !self.is_running(id) {
+            return None;
+        }
+        let state = self.lock();
+        let shift = lines.min(state.scrollback.len());
+        let visible = state.history.len().saturating_sub(shift);
+        let shown: Vec<String> = state.scrollback[state.scrollback.len() - shift..]
+            .iter()
+            .chain(&state.history[..visible])
+            .cloned()
+            .collect();
+        Some(Screen {
+            rows: cells(&shown),
+            cursor: None,
+        })
+    }
+
     fn history(&self, id: ProcessId) -> Option<History> {
-        self.is_running(id).then(|| History {
-            rows: self.rows(),
-            screen_start: 0,
+        if !self.is_running(id) {
+            return None;
+        }
+        let state = self.lock();
+        let all: Vec<String> = state
+            .scrollback
+            .iter()
+            .chain(&state.history)
+            .cloned()
+            .collect();
+        Some(History {
+            rows: cells(&all),
+            screen_start: state.scrollback.len(),
         })
     }
 

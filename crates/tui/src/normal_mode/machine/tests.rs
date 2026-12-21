@@ -14,7 +14,33 @@ fn feed_all(mode: &mut NormalMode, tokens: &[Token]) -> Effect {
 fn starts_on_the_last_non_blank_row_with_it_in_view() {
     let mode = NormalMode::new(Grid::from_lines(&["a", "  b", "", ""]), 2);
     assert_eq!(mode.cursor(), Pos::new(1, 2));
-    assert_eq!(mode.viewport(), Viewport { top: 1, height: 2 });
+    assert_eq!(mode.viewport(), Viewport { top: 0, height: 2 });
+}
+
+#[test]
+fn scrolling_keeps_the_cursor_in_view_and_stops_at_the_last_text() {
+    let lines = ["0", "1", "2", "3", "  4", "5", "", ""];
+    let mut mode = NormalMode::new(Grid::from_lines(&lines), 3);
+    assert_eq!(mode.viewport().top, 3);
+    assert!(mode.at_bottom());
+
+    mode.scroll(-2);
+    assert_eq!(mode.viewport().top, 1);
+    assert_eq!(mode.cursor(), Pos::new(3, 0));
+    assert!(!mode.at_bottom());
+
+    mode.scroll(-5);
+    assert_eq!(mode.viewport().top, 0);
+    assert_eq!(mode.cursor(), Pos::new(2, 0));
+
+    mode.scroll(1);
+    assert_eq!(mode.viewport().top, 1);
+    assert_eq!(mode.cursor(), Pos::new(2, 0));
+
+    mode.scroll(10);
+    assert_eq!(mode.viewport().top, 3);
+    assert_eq!(mode.cursor(), Pos::new(3, 0));
+    assert!(mode.at_bottom());
 }
 
 #[test]

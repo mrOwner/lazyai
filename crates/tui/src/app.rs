@@ -6,8 +6,9 @@ use std::time::{Duration, Instant};
 use app::services::SessionEntry;
 use domain::{ProcessId, Project, ProjectId, Session, TermSize};
 use ratatui::crossterm::event::{
-    self, DisableBracketedPaste, DisableFocusChange, EnableBracketedPaste, EnableFocusChange,
-    KeyEvent, KeyboardEnhancementFlags, PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
+    self, DisableBracketedPaste, DisableFocusChange, DisableMouseCapture, EnableBracketedPaste,
+    EnableFocusChange, EnableMouseCapture, KeyEvent, KeyboardEnhancementFlags,
+    PopKeyboardEnhancementFlags, PushKeyboardEnhancementFlags,
 };
 use ratatui::crossterm::execute;
 use ratatui::crossterm::terminal::supports_keyboard_enhancement;
@@ -90,7 +91,12 @@ pub fn run(
 ) -> io::Result<()> {
     let mut terminal = ratatui::init();
     let enhanced = supports_keyboard_enhancement().unwrap_or(false);
-    execute!(io::stdout(), EnableBracketedPaste, EnableFocusChange)?;
+    execute!(
+        io::stdout(),
+        EnableBracketedPaste,
+        EnableFocusChange,
+        EnableMouseCapture
+    )?;
     if enhanced {
         execute!(
             io::stdout(),
@@ -120,7 +126,12 @@ pub fn run(
     if enhanced {
         let _ = execute!(io::stdout(), PopKeyboardEnhancementFlags);
     }
-    let _ = execute!(io::stdout(), DisableBracketedPaste, DisableFocusChange);
+    let _ = execute!(
+        io::stdout(),
+        DisableBracketedPaste,
+        DisableFocusChange,
+        DisableMouseCapture
+    );
     ratatui::restore();
     app.shutdown();
     result

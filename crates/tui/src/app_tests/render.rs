@@ -282,3 +282,21 @@ fn embedded_editor_takes_the_whole_screen() {
     assert!(text.starts_with("editor buffer"));
     assert!(!text.contains("[1] Projects"));
 }
+
+#[test]
+fn blank_rows_under_the_session_text_are_filled_from_the_scrollback() {
+    let mut h = harness();
+    h.host.set_scrollback(&["older answer"]);
+    h.host.set_history(&["latest answer", "❯ prompt", "", ""]);
+    h.open_new_talk();
+
+    let text = screen(&mut h);
+
+    let rows: Vec<&str> = text.lines().collect();
+    let older = rows
+        .iter()
+        .position(|l| l.contains("older answer"))
+        .unwrap();
+    assert!(rows[older + 1].contains("latest answer"));
+    assert!(rows[older + 2].contains("❯ prompt"));
+}

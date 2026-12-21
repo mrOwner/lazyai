@@ -18,6 +18,7 @@ pub struct NormalView {
     pub search: Option<SearchPrompt>,
     pub hints: Option<HintPicker>,
     pub jump: Option<JumpPicker>,
+    pub leaves_at_bottom: bool,
 }
 
 pub struct SearchPrompt {
@@ -61,6 +62,7 @@ impl NormalView {
             search: None,
             hints: None,
             jump: None,
+            leaves_at_bottom: false,
         }
     }
 }

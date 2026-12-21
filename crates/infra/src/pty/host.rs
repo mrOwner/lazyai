@@ -161,6 +161,22 @@ impl ProcessHost for PtyHost {
         self.with_parser(id, |parser| convert::screen(parser.screen()))
     }
 
+    fn scrolled_screen(&self, id: ProcessId, lines: usize) -> Option<Screen> {
+        self.with_parser(id, |parser| {
+            let screen = parser.screen_mut();
+            screen.set_scrollback(lines);
+            let shift = screen.scrollback();
+            let mut shown = convert::screen(screen);
+            screen.set_scrollback(0);
+            let rows = shown.rows.len();
+            shown.cursor = shown.cursor.and_then(|(row, col)| {
+                let row = usize::from(row) + shift;
+                (row < rows).then_some((row as u16, col))
+            });
+            shown
+        })
+    }
+
     fn history(&self, id: ProcessId) -> Option<History> {
         self.with_parser(id, |parser| {
             let screen = parser.screen_mut();
@@ -318,6 +334,29 @@ mod tests {
         let lines: Vec<_> = history.rows.iter().map(|r| text(r)).collect();
         assert_eq!(&lines[..4], ["line1", "line2", "line3", "line4"]);
         assert!(history.screen_start >= 4);
+    }
+
+    #[test]
+    fn scrolled_screen_shows_scrollback_rows_and_moves_the_cursor_with_the_text() {
+        let (tx, rx) = mpsc::channel();
+        let tx = Mutex::new(tx);
+        let host = PtyHost::new(Arc::new(move |event| {
+            let _ = tx.lock().unwrap().send(event);
+        }));
+        let spec =
+            CommandSpec::new("/bin/sh").args(["-c", "printf '1\\n2\\n3\\n4\\n5\\n6\\033[1;1H'"]);
+
+        let id = host.spawn(&spec, TermSize { rows: 3, cols: 20 }).unwrap();
+        while rx.recv_timeout(Duration::from_secs(10)).unwrap() != ProcessEvent::Exited(id) {}
+
+        let rows = |screen: &Screen| screen.rows.iter().map(|r| text(r)).collect::<Vec<_>>();
+        let one_up = host.scrolled_screen(id, 1).unwrap();
+        assert_eq!(rows(&one_up), ["3", "4", "5"]);
+        assert_eq!(one_up.cursor, Some((1, 0)));
+        let too_far = host.scrolled_screen(id, 100).unwrap();
+        assert_eq!(rows(&too_far), ["1", "2", "3"]);
+        assert_eq!(too_far.cursor, None);
+        assert_eq!(rows(&host.screen(id).unwrap()), ["4", "5", "6"]);
     }
 
     fn host_with_events() -> (PtyHost, mpsc::Receiver<ProcessEvent>) {

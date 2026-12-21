@@ -8,6 +8,10 @@ pub trait ProcessHost: Send + Sync {
     fn kill(&self, id: ProcessId) -> Result<()>;
     fn is_running(&self, id: ProcessId) -> bool;
     fn screen(&self, id: ProcessId) -> Option<Screen>;
+    /// The screen scrolled `lines` up into the scrollback, at most as far as
+    /// the scrollback goes. The cursor moves with the text and is `None` once
+    /// it falls below the visible rows.
+    fn scrolled_screen(&self, id: ProcessId, lines: usize) -> Option<Screen>;
     fn history(&self, id: ProcessId) -> Option<History>;
     fn input_modes(&self, id: ProcessId) -> InputModes;
 }

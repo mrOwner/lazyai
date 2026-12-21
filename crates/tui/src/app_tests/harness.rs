@@ -13,7 +13,7 @@ use domain::testing::{
     MemoryProjects, RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier,
 };
 use domain::{CommandSpec, HookMessage, ProcessEvent, ProcessId, ProviderId};
-use ratatui::crossterm::event::{Event, KeyEvent, KeyModifiers};
+use ratatui::crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
 use crate::app::{App, Areas, Focus};
@@ -123,6 +123,15 @@ impl Harness {
 
     pub fn press_raw(&mut self, key: KeyEvent) {
         self.app.handle(UiEvent::Terminal(Event::Key(key)));
+    }
+
+    pub fn wheel(&mut self, kind: MouseEventKind, column: u16, row: u16) {
+        self.app.handle(UiEvent::Terminal(Event::Mouse(MouseEvent {
+            kind,
+            column,
+            row,
+            modifiers: KeyModifiers::NONE,
+        })));
     }
 
     pub fn type_text(&mut self, text: &str) {

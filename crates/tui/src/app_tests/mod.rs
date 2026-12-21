@@ -2,6 +2,7 @@ mod branches;
 mod harness;
 mod hooks;
 mod layout;
+mod mouse;
 mod navigation;
 mod normal_mode;
 mod popups;

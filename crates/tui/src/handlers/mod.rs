@@ -3,6 +3,7 @@ mod add_project;
 mod events;
 mod keys;
 mod lists;
+mod mouse;
 mod normal_jump;
 mod normal_mode;
 mod popups;
