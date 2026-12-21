@@ -9,6 +9,8 @@ use ratatui::widgets::{Block, List, ListItem, ListState};
 use crate::app::{App, Focus};
 use crate::ui::status_icon::status_icon;
 
+const RECENT: Duration = Duration::from_secs(24 * 60 * 60);
+
 pub fn draw_projects(frame: &mut Frame, area: Rect, app: &App) {
     let items: Vec<ListItem> = app
         .projects
@@ -61,21 +63,25 @@ pub fn draw_sessions(frame: &mut Frame, area: Rect, app: &App) {
             };
             let age = now
                 .duration_since(entry.session.updated_at)
-                .map(short_duration)
                 .unwrap_or_default();
             let active = app
                 .active
                 .as_ref()
                 .is_some_and(|a| a.id == entry.session.id);
-            let title_style = if active {
-                Style::default().add_modifier(Modifier::BOLD)
-            } else {
-                Style::default()
-            };
+            let mut title_style = Style::default();
+            if age >= RECENT {
+                title_style = title_style.fg(app.theme.older_session);
+            }
+            if active {
+                title_style = title_style.add_modifier(Modifier::BOLD);
+            }
             ListItem::new(Line::from(vec![
                 icon,
                 Span::raw(" "),
-                Span::styled(format!("{age:>3} "), Style::default().fg(app.theme.idle)),
+                Span::styled(
+                    format!("{:>3} ", short_duration(age)),
+                    Style::default().fg(app.theme.idle),
+                ),
                 Span::styled(entry.session.title.clone(), title_style),
             ]))
         })

@@ -4,7 +4,7 @@ use domain::{AgentStatus, SessionId};
 
 use crate::app::Focus;
 
-use super::harness::harness;
+use super::harness::{Harness, harness};
 
 #[test]
 fn enter_on_a_session_resumes_it_and_focuses_the_session_pane() {
@@ -298,4 +298,29 @@ fn quitting_with_running_sessions_asks_first() {
     h.press("q y");
     assert!(h.app.quit);
     let _ = process;
+}
+
+#[test]
+fn moving_over_running_sessions_previews_them_without_opening() {
+    let mut h = harness();
+    let new_talk = h.open_new_talk();
+    h.press("ctrl+space q j enter");
+    let old_talk = h.active_process();
+    h.press("ctrl+space q");
+
+    h.press("k");
+
+    let shown = |h: &Harness| h.app.shown_session().map(|s| s.title.clone());
+    assert_eq!(h.app.shown_process(), Some(new_talk));
+    assert_eq!(shown(&h).as_deref(), Some("new talk"));
+    assert_eq!(h.app.active.as_ref().unwrap().title, "old talk");
+    assert_eq!(h.focus(), Focus::Sessions);
+
+    h.press("1");
+    assert_eq!(h.app.shown_process(), Some(old_talk));
+
+    h.press("2 c");
+    assert_eq!(shown(&h).as_deref(), Some("old talk"));
+    assert_eq!(h.app.shown_process(), Some(old_talk));
+    assert!(h.host.written(new_talk).is_empty());
 }

@@ -205,6 +205,25 @@ impl App {
         size_of(self.areas.full)
     }
 
+    /// The session in the right pane: while the sessions list has focus, the
+    /// selected session if it is running (a preview); otherwise the opened one.
+    pub(crate) fn shown_session(&self) -> Option<&Session> {
+        self.previewed_session().or(self.active.as_ref())
+    }
+
+    pub(crate) fn shown_process(&self) -> Option<ProcessId> {
+        self.shown_session()
+            .and_then(|s| self.services.sessions.process(s))
+    }
+
+    fn previewed_session(&self) -> Option<&Session> {
+        if self.focus != Focus::Sessions {
+            return None;
+        }
+        let session = &self.sessions.selected()?.session;
+        self.services.sessions.process(session).map(|_| session)
+    }
+
     pub(crate) fn active_process(&self) -> Option<ProcessId> {
         self.active
             .as_ref()

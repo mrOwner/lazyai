@@ -123,8 +123,8 @@ impl App {
         if self.embedded.is_some() {
             return None;
         }
-        let active = self.active.as_ref()?;
-        Some(self.services.sessions.origin(active).unwrap_or(&active.id))
+        let shown = self.shown_session()?;
+        Some(self.services.sessions.origin(shown).unwrap_or(&shown.id))
     }
 
     fn handle_paste(&mut self, text: &str) {

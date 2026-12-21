@@ -13,7 +13,7 @@ use crate::ui::status_icon::status_icon;
 pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     let focused = app.focus == Focus::Session;
     let mut title = vec![Span::raw(" [3] ")];
-    if let Some(session) = &app.active {
+    if let Some(session) = app.shown_session() {
         title.push(status_icon(
             app.session_status(session),
             app.tick,
@@ -37,7 +37,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     frame.render_widget(block, area);
     let content = inner(area);
 
-    let Some(process) = app.active_process() else {
+    let Some(process) = app.shown_process() else {
         let hint = Paragraph::new(
             "No running session.\n\nSelect a session and press enter to resume it, or press a in the sessions pane to start a new one.",
         )
@@ -51,7 +51,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &mut App) {
     if let Some(view) = app
         .normal
         .as_mut()
-        .filter(|view| view.pane == Focus::Session)
+        .filter(|view| view.pane == Focus::Session && view.process == process)
     {
         view.machine.resize(content.height as usize);
         normal_overlay::draw(frame.buffer_mut(), content, view, &app.theme);

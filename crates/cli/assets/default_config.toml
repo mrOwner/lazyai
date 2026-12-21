@@ -82,6 +82,7 @@
 # in_progress = "yellow"         # status icon: working
 # done = "green"                 # status icon: finished its turn
 # idle = "darkgray"              # status icon: idle, and placeholder texts
+# older_session = "gray"         # titles of sessions untouched for over a day
 # needs_input = "magenta"        # status icon: asks a question
 # normal_cursor = "yellow"         # cursor and mode line of normal mode
 # selection = "#4c566a"          # visual selection in normal mode

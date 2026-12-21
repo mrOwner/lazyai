@@ -85,6 +85,50 @@ fn project_icons_follow_the_session_status() {
 }
 
 #[test]
+fn sessions_of_the_last_day_are_brighter_than_older_ones() {
+    use std::time::{Duration, SystemTime};
+    let mut h = harness();
+    h.provider.store(domain::Session {
+        id: domain::SessionId::new("s-fresh"),
+        provider: domain::ProviderId::new("claude"),
+        project_path: super::harness::ALPHA.into(),
+        title: "fresh talk".into(),
+        updated_at: SystemTime::now() - Duration::from_secs(23 * 60 * 60),
+    });
+    h.app.reload_sessions();
+
+    let buffer = render(&mut h);
+    let title_color = |title: &str| {
+        let first = title.chars().next().unwrap().to_string();
+        let (y, line) = (0..HEIGHT)
+            .map(|y| {
+                (
+                    y,
+                    (0..WIDTH)
+                        .map(|x| buffer[(x, y)].symbol())
+                        .collect::<String>(),
+                )
+            })
+            .find(|(_, line)| line.contains(title))
+            .unwrap();
+        let x = (0..WIDTH)
+            .find(|&x| {
+                buffer[(x, y)].symbol() == first
+                    && line
+                        .chars()
+                        .skip(x as usize)
+                        .collect::<String>()
+                        .starts_with(title)
+            })
+            .unwrap();
+        buffer[(x, y)].fg
+    };
+
+    assert_eq!(title_color("fresh talk"), ratatui::style::Color::Reset);
+    assert_eq!(title_color("old talk"), ratatui::style::Color::Gray);
+}
+
+#[test]
 fn filter_and_search_show_in_the_pane_title() {
     let mut h = harness();
     h.press("f");
