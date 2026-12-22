@@ -19,6 +19,7 @@ pub struct Config {
     pub forge: ForgeConfig,
     pub theme: ThemeConfig,
     pub keyboard_layout: KeyboardLayoutConfig,
+    pub layout_keys: BTreeMap<String, LayoutKeysConfig>,
     pub keys: BTreeMap<String, BTreeMap<String, KeyBinding>>,
 }
 
@@ -69,6 +70,17 @@ impl Default for KeyboardLayoutConfig {
             select_command: vec!["macism".into(), "{layout}".into()],
         }
     }
+}
+
+/// A keyboard layout whose keys act as the Latin keys at the same places:
+/// the n-th character of `typed` stands for the n-th character of `latin`.
+/// An ASCII character of `typed` stands for its Latin key only with ctrl or alt,
+/// since without them it is the same character in the Latin layout.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct LayoutKeysConfig {
+    pub typed: String,
+    pub latin: String,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -258,9 +270,28 @@ impl Config {
         }
     }
 
+    /// Configured layouts merged over the built-in Russian ЙЦУКЕН one.
+    pub fn layout_keys(&self) -> BTreeMap<String, LayoutKeysConfig> {
+        let mut layouts = builtin_layout_keys();
+        layouts.extend(self.layout_keys.clone());
+        layouts
+    }
+
     pub fn provider(&self, id: &str) -> ProviderConfig {
         self.providers.get(id).cloned().unwrap_or_default()
     }
+}
+
+fn builtin_layout_keys() -> BTreeMap<String, LayoutKeysConfig> {
+    BTreeMap::from([(
+        "russian".to_string(),
+        LayoutKeysConfig {
+            typed: "йцукенгшщзхъфывапролджэячсмитьбюёЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮЁ.,\"№;:?"
+                .into(),
+            latin: "qwertyuiop[]asdfghjkl;'zxcvbnm,.`QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>~/?@#$^&"
+                .into(),
+        },
+    )])
 }
 
 fn builtin_editors() -> BTreeMap<String, EditorConfig> {

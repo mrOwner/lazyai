@@ -2,7 +2,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use crate::action::Action;
 use crate::app::App;
-use crate::keymap::{KeyChord, KeyLayout};
+use crate::keymap::{KeyChord, KeyLayout, KeyLayouts};
 use crate::normal_mode::{Pos, jump_targets};
 use crate::normal_view::{JumpPicker, NormalView};
 
@@ -12,6 +12,7 @@ impl App {
             view.jump = Some(JumpPicker {
                 input: Default::default(),
                 targets: Vec::new(),
+                layout: KeyLayout::default(),
             });
         }
     }
@@ -30,11 +31,11 @@ impl App {
         let target = match action {
             Some(Action::Cancel) => None,
             Some(Action::Confirm) => picker.targets.first().map(|t| t.pos),
-            _ => match labelled(picker, key) {
+            _ => match labelled(picker, key, self.keymap.layouts()) {
                 Some(pos) => Some(pos),
                 None => {
                     if picker.input.handle(key) {
-                        refresh_targets(view);
+                        refresh_targets(view, self.keymap.layouts());
                     }
                     return;
                 }
@@ -47,8 +48,8 @@ impl App {
     }
 }
 
-fn labelled(picker: &JumpPicker, key: &KeyEvent) -> Option<Pos> {
-    let chord = KeyLayout::to_latin(KeyChord::from_event(key));
+fn labelled(picker: &JumpPicker, key: &KeyEvent, layouts: &KeyLayouts) -> Option<Pos> {
+    let chord = layouts.to_latin(KeyChord::from_event(key));
     let KeyCode::Char(c) = chord.code else {
         return None;
     };
@@ -62,15 +63,16 @@ fn labelled(picker: &JumpPicker, key: &KeyEvent) -> Option<Pos> {
         .map(|target| target.pos)
 }
 
-fn refresh_targets(view: &mut NormalView) {
+fn refresh_targets(view: &mut NormalView, layouts: &KeyLayouts) {
     let viewport = view.machine.viewport();
     if let Some(picker) = view.jump.as_mut() {
+        picker.layout = layouts.of_text(picker.input.text());
         picker.targets = jump_targets(
             view.machine.grid(),
             viewport.top..viewport.bottom(),
             view.machine.cursor(),
             picker.input.text(),
-            KeyLayout::key_of,
+            |c| layouts.key_of(c),
         );
     }
 }

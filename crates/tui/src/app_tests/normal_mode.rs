@@ -83,7 +83,7 @@ fn keys_typed_in_russian_jump_with_russian_labels_and_act_as_latin_keys() {
     let labels: Vec<_> = picker
         .targets
         .iter()
-        .map(|t| t.label.map(|l| picker.label_layout().localize(l)))
+        .map(|t| t.label.map(|l| picker.layout.localize(l)))
         .collect();
     assert_eq!(labels, [Some('ф'), Some('в')]);
 

@@ -27,7 +27,7 @@ use infra::project_store::TomlProjectStore;
 use infra::providers::claude::{ClaudeProvider, ClaudeRecentProjects};
 use infra::pty::PtyHost;
 use infra::shell::shell_command;
-use tui::keymap::Keymap;
+use tui::keymap::{KeyLayouts, Keymap};
 use tui::theme::Theme;
 use tui::{Services, UiEvent};
 
@@ -39,8 +39,11 @@ pub fn run_tui(explicit_config: Option<PathBuf>) -> anyhow::Result<()> {
     let _log_guard = logging::init(&paths.log_dir())?;
     let config_file = config_path(explicit_config)?;
     let config = load_config(&config_file)?;
+    let layouts = KeyLayouts::from_config(&config.layout_keys())
+        .map_err(|errors| invalid(&config_file, "layout keys", &errors))?;
     let keymap = Keymap::from_config(&config.keys)
-        .map_err(|errors| invalid(&config_file, "key bindings", &errors))?;
+        .map_err(|errors| invalid(&config_file, "key bindings", &errors))?
+        .with_layouts(layouts);
     let theme = Theme::from_config(&config.theme)
         .map_err(|errors| invalid(&config_file, "theme", &errors))?;
 

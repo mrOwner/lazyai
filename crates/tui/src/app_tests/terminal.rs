@@ -158,3 +158,16 @@ fn ctrl_slash_from_session_normal_mode_opens_the_terminal() {
         b"x".to_vec()
     );
 }
+
+#[test]
+fn ctrl_with_the_slash_key_of_russian_pc_opens_the_terminal_in_english() {
+    let mut h = harness();
+    h.open_new_talk();
+    assert_eq!(h.layout.selected().last().map(String::as_str), Some("ru"));
+
+    h.press("ctrl+.");
+
+    assert!(h.app.terminal_open);
+    assert_eq!(h.focus(), Focus::Terminal);
+    assert_eq!(h.layout.selected().last().map(String::as_str), Some("en"));
+}

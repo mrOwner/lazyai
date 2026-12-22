@@ -45,7 +45,7 @@ fn text_of_a_jump_or_search_is_typed_in_your_layout_and_labels_follow_it() {
     let labels: Vec<_> = picker
         .targets
         .iter()
-        .map(|t| t.label.map(|l| picker.label_layout().localize(l)))
+        .map(|t| t.label.map(|l| picker.layout.localize(l)))
         .collect();
     assert_eq!(labels, [Some('ф'), Some('в')]);
 

@@ -6,12 +6,13 @@ mod layout;
 
 use std::collections::BTreeMap;
 
-use app::config::KeyBinding;
+use app::config::{Config, KeyBinding};
+use ratatui::crossterm::event::KeyModifiers;
 
 pub use bindings::{Bindings, Lookup, parse_sequence};
 pub use chord::KeyChord;
 pub use context::Context;
-pub use layout::KeyLayout;
+pub use layout::{KeyLayout, KeyLayouts};
 
 use crate::action::{Action, NormalCommand};
 use crate::named::Named;
@@ -21,11 +22,16 @@ use crate::named::Named;
 pub struct Keymap {
     actions: BTreeMap<&'static str, Bindings<Action>>,
     normal: BTreeMap<&'static str, Bindings<NormalCommand>>,
+    layouts: KeyLayouts,
 }
 
 impl Keymap {
     pub fn defaults() -> Self {
         let mut keymap = Keymap::default();
+        match KeyLayouts::from_config(&Config::default().layout_keys()) {
+            Ok(layouts) => keymap.layouts = layouts,
+            Err(errors) => unreachable!("built-in layout keys are invalid: {errors:?}"),
+        }
         for (context, name, keys) in defaults::DEFAULTS {
             let keys: Vec<String> = keys.iter().map(|k| k.to_string()).collect();
             if let Err(error) = keymap.set(*context, name, &keys) {
@@ -65,11 +71,32 @@ impl Keymap {
         }
     }
 
+    /// The same bindings with keys of other layouts read as `layouts` says.
+    pub fn with_layouts(mut self, layouts: KeyLayouts) -> Self {
+        self.layouts = layouts;
+        self
+    }
+
+    pub fn layouts(&self) -> &KeyLayouts {
+        &self.layouts
+    }
+
+    /// Keys held with ctrl or alt that match nothing as typed are looked up
+    /// again as the Latin keys at the same places.
     pub fn action(&self, context: Context, pressed: &[KeyChord]) -> Lookup<Action> {
-        self.actions
-            .get(context.name())
-            .map(|b| b.lookup(pressed))
-            .unwrap_or(Lookup::NoMatch)
+        let Some(bindings) = self.actions.get(context.name()) else {
+            return Lookup::NoMatch;
+        };
+        match bindings.lookup(pressed) {
+            Lookup::NoMatch if pressed.iter().all(held_with_ctrl_or_alt) => {
+                let latin: Vec<KeyChord> = pressed
+                    .iter()
+                    .map(|&chord| self.layouts.to_latin(chord))
+                    .collect();
+                bindings.lookup(&latin)
+            }
+            found => found,
+        }
     }
 
     pub fn normal(&self, context: Context, pressed: &[KeyChord]) -> Lookup<NormalCommand> {
@@ -140,6 +167,12 @@ impl Keymap {
         }
         Ok(())
     }
+}
+
+fn held_with_ctrl_or_alt(chord: &KeyChord) -> bool {
+    chord
+        .modifiers
+        .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
 }
 
 fn render(keys: &[KeyChord]) -> String {
@@ -248,6 +281,21 @@ mod tests {
             keymap
                 .describe(Context::NormalObject)
                 .contains(&("(, ), b".to_string(), "paren"))
+        );
+    }
+
+    #[test]
+    fn keys_with_ctrl_in_another_layout_act_as_the_latin_keys() {
+        let keymap = Keymap::defaults();
+
+        assert_eq!(
+            keymap.action(Context::Session, &press("ctrl+.")),
+            Lookup::Matched(Action::ToggleTerminal)
+        );
+        assert_eq!(keymap.action(Context::Global, &press("о")), Lookup::NoMatch);
+        assert_eq!(
+            keymap.action(Context::Global, &press("j")),
+            Lookup::Matched(Action::MoveDown)
         );
     }
 

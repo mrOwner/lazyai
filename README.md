@@ -49,6 +49,7 @@ Today lazyai runs [Claude Code](https://code.claude.com). The architecture lets 
 - **Remote control** (`r`): turns [Remote Control](https://code.claude.com/docs/en/remote-control) on or off for the running session. To enable it for every new session, set it in the config.
 - **Desktop notifications** when a session finishes or asks a question while lazyai is in the background or the session is not on screen.
 - **Keyboard layout** (`[keyboard_layout]`, off by default): English while keys are commands, your own layout while you type to the AI.
+- **Keys in other layouts** (`[layout_keys.<name>]`, Russian – PC built in): keys of another layout act as the Latin keys at the same places in normal mode and with ctrl or alt, so `ы` jumps and `ctrl+/` opens the terminal without switching the layout.
 - **Every key is configurable.**
 
 ## Installation

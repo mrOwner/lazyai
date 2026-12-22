@@ -3,7 +3,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use crate::action::{Action, NormalCommand};
 use crate::app::{App, Focus};
 use crate::input::encode_paste;
-use crate::keymap::{Context, KeyChord, KeyLayout, Lookup};
+use crate::keymap::{Context, KeyChord, Lookup};
 use crate::normal_mode::{Effect, Motion, ObjectKind, Search, Token, find_hints, quote};
 use crate::normal_view::{HintPicker, NormalView, SearchPrompt};
 
@@ -109,8 +109,8 @@ impl App {
             self.apply_normal_effect(effect);
             return;
         }
-        view.layout = KeyLayout::of(&chord);
-        view.pending.push(KeyLayout::to_latin(chord));
+        view.layout = self.keymap.layouts().of(&chord);
+        view.pending.push(self.keymap.layouts().to_latin(chord));
         let lookup = if view.machine.awaiting_object_kind() {
             self.keymap.normal(Context::NormalObject, &view.pending)
         } else if view.machine.awaiting_object() {

@@ -29,13 +29,8 @@ pub struct SearchPrompt {
 pub struct JumpPicker {
     pub input: TextInput,
     pub targets: Vec<JumpTarget>,
-}
-
-impl JumpPicker {
-    /// Labels are shown in the layout the text is typed in.
-    pub fn label_layout(&self) -> KeyLayout {
-        KeyLayout::of_text(self.input.text())
-    }
+    /// The layout the text is typed in, which labels are shown in.
+    pub layout: KeyLayout,
 }
 
 pub struct HintPicker {
@@ -57,7 +52,7 @@ impl NormalView {
             machine,
             history,
             pending: Vec::new(),
-            layout: KeyLayout::Latin,
+            layout: KeyLayout::default(),
             counting: false,
             search: None,
             hints: None,

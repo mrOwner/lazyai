@@ -103,6 +103,22 @@
 # current_command = ["macism"]
 # select_command = ["macism", "{layout}"]
 
+# Keys of other keyboard layouts that act as the Latin keys at the same places,
+# so commands work without switching the layout: in normal mode (ы is s, the
+# jump; labels are shown in the layout you type in) and for keys held with
+# ctrl or alt everywhere (ctrl+. where the Latin layout has / is ctrl+/).
+# The n-th character of `typed` stands for the n-th character of `latin`;
+# list shifted characters too. An ASCII character of `typed` (such as the
+# . and , of Russian – PC) counts only with ctrl or alt.
+# The built-in `russian` is ЙЦУКЕН as in Russian – PC (RussianWin); set its
+# typed and latin to "" to switch it off. Add a table per layout, for example:
+#   [layout_keys.ukrainian]
+#   typed = "йцукенгшщзхїфівапролджєячсмитьбю"
+#   latin = "qwertyuiop[]asdfghjkl;'zxcvbnm,."
+# [layout_keys.russian]
+# typed = "йцукенгшщзхъфывапролджэячсмитьбюёЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮЁ.,\"№;:?"
+# latin = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>~/?@#$^&"
+
 # Key bindings, per context. A value is one key, a sequence ("g g") or a list of
 # alternatives. Modifiers: ctrl+, alt+, shift+. Named keys: enter, esc, tab,
 # space, backspace, delete, up, down, left, right, home, end, pageup, pagedown, f1-f12.

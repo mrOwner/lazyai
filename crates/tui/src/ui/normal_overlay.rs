@@ -89,7 +89,7 @@ pub fn draw(buffer: &mut Buffer, area: Rect, view: &NormalView, theme: &Theme) {
             if let (Some(label), Some(cell)) =
                 (target.label, at(after).and_then(|p| buffer.cell_mut(p)))
             {
-                cell.set_char(picker.label_layout().localize(label))
+                cell.set_char(picker.layout.localize(label))
                     .set_style(label_style(theme.hint));
             }
         }
