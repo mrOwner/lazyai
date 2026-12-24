@@ -2,7 +2,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::{Color, Modifier, Style};
 
-use crate::normal_mode::{Pos, matches_in};
+use crate::normal_mode::{Direction, Pos, matches_in};
 use crate::normal_view::NormalView;
 use crate::theme::Theme;
 use crate::ui::screen::paint_rows;
@@ -19,9 +19,9 @@ pub fn draw(buffer: &mut Buffer, area: Rect, view: &NormalView, theme: &Theme) {
     paint_rows(buffer, area, rows);
 
     let at = |pos: Pos| -> Option<Position> {
-        let row = pos.row.checked_sub(top)?;
-        (row < area.height as usize && pos.col < area.width as usize)
-            .then(|| Position::new(area.x + pos.col as u16, area.y + row as u16))
+        let row = u16::try_from(pos.row.checked_sub(top)?).ok()?;
+        let col = u16::try_from(pos.col).ok()?;
+        (row < area.height && col < area.width).then(|| Position::new(area.x + col, area.y + row))
     };
     let mut paint = |pos: Pos, style: Style| {
         if let Some(cell) = at(pos).and_then(|p| buffer.cell_mut(p)) {
@@ -104,7 +104,10 @@ pub fn draw(buffer: &mut Buffer, area: Rect, view: &NormalView, theme: &Theme) {
     if let Some(prompt) = &view.search {
         let text = format!(
             "{}{}▏",
-            if prompt.forward { '/' } else { '?' },
+            match prompt.direction {
+                Direction::Forward => '/',
+                Direction::Backward => '?',
+            },
             prompt.input.text()
         );
         prompt_line(buffer, area, &text, theme);

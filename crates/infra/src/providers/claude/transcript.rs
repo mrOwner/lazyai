@@ -28,9 +28,9 @@ impl Titles {
     fn observe(&mut self, value: &Value) {
         let text_field = |key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
         match value.get("type").and_then(Value::as_str) {
-            Some("custom-title") => self.custom = text_field("customTitle").or(self.custom.take()),
-            Some("ai-title") => self.ai = text_field("aiTitle").or(self.ai.take()),
-            Some("summary") => self.summary = text_field("summary").or(self.summary.take()),
+            Some("custom-title") => keep_newest(&mut self.custom, text_field("customTitle")),
+            Some("ai-title") => keep_newest(&mut self.ai, text_field("aiTitle")),
+            Some("summary") => keep_newest(&mut self.summary, text_field("summary")),
             Some("user") if self.first_prompt.is_none() => self.first_prompt = user_prompt(value),
             _ => {}
         }
@@ -41,6 +41,12 @@ impl Titles {
             .or(self.ai)
             .or(self.summary)
             .or(self.first_prompt)
+    }
+}
+
+fn keep_newest(slot: &mut Option<String>, newest: Option<String>) {
+    if newest.is_some() {
+        *slot = newest;
     }
 }
 
@@ -90,7 +96,7 @@ mod tests {
         let jsonl = [
             r#"{"type":"user","isMeta":true,"message":{"content":"meta"}}"#,
             r#"{"type":"user","message":{"content":"<command-name>/clear</command-name>"}}"#,
-            r#"not json"#,
+            r"not json",
             r#"{"type":"user","message":{"content":[{"type":"tool_result","content":"x"}]}}"#,
             r#"{"type":"user","message":{"content":[{"type":"text","text":"  fix\n the   bug "}]}}"#,
             r#"{"type":"user","message":{"content":"second prompt"}}"#,

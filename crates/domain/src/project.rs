@@ -12,10 +12,10 @@ pub struct Project {
 
 impl Project {
     pub fn from_path(path: PathBuf) -> Self {
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| path.display().to_string());
+        let name = path.file_name().map_or_else(
+            || path.display().to_string(),
+            |n| n.to_string_lossy().into_owned(),
+        );
         Self {
             id: ProjectId::new(path.display().to_string()),
             name,

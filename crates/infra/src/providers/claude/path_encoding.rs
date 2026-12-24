@@ -21,7 +21,7 @@ pub fn project_dir(root: &Path, project_path: &Path) -> Option<PathBuf> {
     let prefix = &encoded[..MAX_NAME_LEN];
     std::fs::read_dir(root)
         .ok()?
-        .filter_map(|entry| entry.ok())
+        .filter_map(Result::ok)
         .find(|entry| entry.file_name().to_string_lossy().starts_with(prefix))
         .map(|entry| entry.path())
 }

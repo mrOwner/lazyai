@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use crate::normal_mode::{Grid, LABELS, Pos, Search, matches_in};
+use crate::normal_mode::{Direction, Grid, LABELS, Pos, Search, matches_in};
 
 /// A match of the text typed after `s`, with the key of its label: a letter of
 /// [`LABELS`]. Targets beyond the available labels have none.
@@ -21,7 +21,7 @@ pub fn jump_targets(
     pattern: &str,
     key_of: impl Fn(char) -> char,
 ) -> Vec<JumpTarget> {
-    let mut matches = matches_in(grid, rows, &Search::new(pattern, true));
+    let mut matches = matches_in(grid, rows, &Search::new(pattern, Direction::Forward));
     matches.sort_by_key(|(pos, _)| (pos.row.abs_diff(cursor.row), pos.col.abs_diff(cursor.col)));
     let following: Vec<char> = matches
         .iter()

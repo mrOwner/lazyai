@@ -2,7 +2,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::action::{Action, NormalCommand};
 use crate::app::{App, Focus};
-use crate::input::encode_paste;
+use crate::input::{TextInput, encode_paste};
 use crate::keymap::{Context, KeyChord, Lookup};
 use crate::normal_mode::{Effect, Motion, ObjectKind, Search, Token, find_hints, quote};
 use crate::normal_view::{HintPicker, NormalView, SearchPrompt};
@@ -87,7 +87,7 @@ impl App {
         if let Some(prompt) = view.search.as_mut() {
             match popup_action {
                 Some(Action::Confirm) => {
-                    let search = Search::new(prompt.input.text(), prompt.forward);
+                    let search = Search::new(prompt.input.text(), prompt.direction);
                     view.search = None;
                     if !view.machine.set_search(search) {
                         self.error("pattern not found");
@@ -178,11 +178,11 @@ impl App {
                     }
                 }
             }
-            Effect::StartSearch { forward } => {
+            Effect::StartSearch { direction } => {
                 if let Some(view) = self.normal.as_mut() {
                     view.search = Some(SearchPrompt {
-                        input: Default::default(),
-                        forward,
+                        input: TextInput::default(),
+                        direction,
                     });
                 }
             }

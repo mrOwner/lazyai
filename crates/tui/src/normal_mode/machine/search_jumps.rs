@@ -1,9 +1,9 @@
-use super::*;
+use super::{Direction, Effect, MatchStep, NormalMode, Pos, find_next};
 
 impl NormalMode {
-    pub(super) fn start_search(&mut self, forward: bool) -> Effect {
+    pub(super) fn start_search(&mut self, direction: Direction) -> Effect {
         self.count = None;
-        Effect::StartSearch { forward }
+        Effect::StartSearch { direction }
     }
 
     pub(super) fn start_jump(&mut self) -> Effect {
@@ -16,19 +16,19 @@ impl NormalMode {
         self.set_cursor(pos);
     }
 
-    pub(super) fn repeat_match(&mut self, reverse: bool) {
+    pub(super) fn repeat_match(&mut self, step: MatchStep) {
         for _ in 0..self.take_count() {
-            if !self.jump_to_match(reverse) {
+            if !self.jump_to_match(step) {
                 break;
             }
         }
     }
 
-    pub(super) fn jump_to_match(&mut self, reverse: bool) -> bool {
+    pub(super) fn jump_to_match(&mut self, step: MatchStep) -> bool {
         let Some(search) = &self.last_search else {
             return false;
         };
-        match find_next(&self.grid, self.cursor, search, reverse) {
+        match find_next(&self.grid, self.cursor, search, step) {
             Some(pos) => {
                 self.set_cursor(pos);
                 true

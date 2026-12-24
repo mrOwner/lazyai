@@ -1,6 +1,6 @@
 use crate::normal_mode::{
-    Grid, Motion, ObjectKind, Pos, Scope, Search, Selection, SelectionKind, Viewport, apply_motion,
-    find_next, select_object, target_at,
+    Direction, Grid, MatchStep, Motion, ObjectKind, Pos, Scope, Search, Selection, SelectionKind,
+    Viewport, apply_motion, find_next, select_object, target_at,
 };
 
 mod search_jumps;
@@ -40,7 +40,7 @@ pub enum Effect {
     None,
     Yank(String),
     Quote(String),
-    StartSearch { forward: bool },
+    StartSearch { direction: Direction },
     StartHints,
     StartJump,
     Open(Option<String>),
@@ -192,7 +192,7 @@ impl NormalMode {
     /// Stores the search and jumps to its next match. Returns whether one exists.
     pub fn set_search(&mut self, search: Search) -> bool {
         self.last_search = Some(search);
-        self.jump_to_match(false)
+        self.jump_to_match(MatchStep::Next)
     }
 
     pub fn feed(&mut self, token: Token) -> Effect {
@@ -223,10 +223,10 @@ impl NormalMode {
             Token::VisualChar => self.start_visual(SelectionKind::Char),
             Token::VisualLine => self.start_visual(SelectionKind::Line),
             Token::VisualBlock => self.start_visual(SelectionKind::Block),
-            Token::SearchForward => return self.start_search(true),
-            Token::SearchBackward => return self.start_search(false),
-            Token::NextMatch => self.repeat_match(false),
-            Token::PrevMatch => self.repeat_match(true),
+            Token::SearchForward => return self.start_search(Direction::Forward),
+            Token::SearchBackward => return self.start_search(Direction::Backward),
+            Token::NextMatch => self.repeat_match(MatchStep::Next),
+            Token::PrevMatch => self.repeat_match(MatchStep::Previous),
             Token::Hint => return self.finish(Effect::StartHints),
             Token::Jump => return self.start_jump(),
             Token::Open => return self.finish(Effect::Open(target_at(&self.grid, self.cursor))),

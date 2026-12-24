@@ -22,7 +22,7 @@ pub use machine::{Effect, NormalMode, Token};
 pub use motion::{Motion, apply as apply_motion};
 pub use pos::Pos;
 pub use quote::quote;
-pub use search::{Search, find_next, matches_in};
+pub use search::{Direction, MatchStep, Search, find_next, matches_in};
 pub use selection::{Selection, SelectionKind};
 pub use text_object::{ObjectKind, Scope, select as select_object};
 pub use viewport::Viewport;

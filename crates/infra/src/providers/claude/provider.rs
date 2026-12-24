@@ -45,7 +45,7 @@ impl AiProvider for ClaudeProvider {
         ProviderId::new(PROVIDER_ID)
     }
 
-    fn display_name(&self) -> &str {
+    fn display_name(&self) -> &'static str {
         "Claude Code"
     }
 
@@ -78,7 +78,7 @@ mod tests {
         assert_eq!(provider.display_name(), "Claude Code");
         assert!(provider.hooks().is_some());
         assert_eq!(
-            provider.remote_control().map(|r| r.toggle_input()),
+            provider.remote_control().map(RemoteControl::toggle_input),
             Some(b"/remote-control\r".to_vec())
         );
     }

@@ -55,7 +55,7 @@ mod tests {
         ["/bin/sh", "-c", script, "sh"]
             .iter()
             .chain(extra)
-            .map(|s| s.to_string())
+            .map(ToString::to_string)
             .collect()
     }
 

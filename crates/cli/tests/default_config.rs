@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use app::config::Config;
 use tui::Named;
 use tui::keymap::{Context, Keymap};
@@ -26,7 +28,7 @@ fn uncommented() -> String {
 #[test]
 fn commented_out_file_parses_to_the_defaults() {
     let as_is: Config = toml::from_str(ASSET).expect("asset parses as is");
-    assert_eq!(as_is.keys.values().map(|t| t.len()).sum::<usize>(), 0);
+    assert_eq!(as_is.keys.values().map(BTreeMap::len).sum::<usize>(), 0);
 
     let config: Config = toml::from_str(&uncommented()).expect("uncommented asset parses");
     assert_eq!(config.general, Config::default().general);
@@ -51,7 +53,7 @@ fn documented_key_bindings_match_the_built_in_ones() {
             context.name()
         );
     }
-    let documented_count: usize = config.keys.values().map(|t| t.len()).sum();
+    let documented_count: usize = config.keys.values().map(BTreeMap::len).sum();
     let built_in_count: usize = Context::ALL
         .iter()
         .map(|(_, c)| {

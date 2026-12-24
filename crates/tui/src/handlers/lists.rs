@@ -63,7 +63,7 @@ impl App {
                     *active = fresh.session.clone();
                 }
                 self.sessions
-                    .replace(entries, |a, b| a.session.id == b.session.id)
+                    .replace(entries, |a, b| a.session.id == b.session.id);
             }
             Err(error) => self.error(error),
         }
@@ -73,10 +73,10 @@ impl App {
     pub(crate) fn refresh_attention_filters(&mut self) {
         let before = self.selected_project().map(|p| p.id.clone());
         self.refilter_projects();
-        if self.selected_project().map(|p| p.id.clone()) != before {
-            self.reload_sessions();
-        } else {
+        if self.selected_project().map(|p| p.id.clone()) == before {
             self.refilter_sessions();
+        } else {
+            self.reload_sessions();
         }
     }
 

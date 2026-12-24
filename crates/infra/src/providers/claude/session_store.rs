@@ -78,7 +78,7 @@ impl SessionRepository for ClaudeSessionStore {
             Err(err) => return Err(DomainError::io(format!("reading {}", dir.display()), err)),
         };
         Ok(entries
-            .filter_map(|entry| entry.ok())
+            .filter_map(std::io::Result::ok)
             .filter_map(|entry| self.session(&entry.path(), project_path))
             .collect())
     }

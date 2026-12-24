@@ -24,6 +24,27 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+cast_possible_truncation = "warn"
+cast_possible_wrap = "warn"
+cast_sign_loss = "warn"
+default_trait_access = "warn"
+derive_partial_eq_without_eq = "warn"
+doc_markdown = "warn"
+enum_glob_use = "warn"
+if_not_else = "warn"
+manual_let_else = "warn"
+map_unwrap_or = "warn"
+match_bool = "warn"
+needless_pass_by_ref_mut = "warn"
+needless_raw_string_hashes = "warn"
+or_fun_call = "warn"
+redundant_clone = "warn"
+redundant_closure_for_method_calls = "warn"
+semicolon_if_nothing_returned = "warn"
+uninlined_format_args = "warn"
+unnecessary_literal_bound = "warn"
+use_self = "warn"
+wildcard_imports = "warn"
 
 [profile.release]
 lto = "thin"

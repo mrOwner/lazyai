@@ -15,15 +15,14 @@ pub struct AppPaths {
 }
 
 impl AppPaths {
-    pub fn discover() -> Result<AppPaths> {
+    pub fn discover() -> Result<Self> {
         let xdg =
             Xdg::new().map_err(|_| DomainError::External("cannot find home directory".into()))?;
         let data_dir = xdg.data_dir().join(APP_DIR);
         let state_dir = xdg
             .state_dir()
-            .map(|dir| dir.join(APP_DIR))
-            .unwrap_or_else(|| data_dir.clone());
-        Ok(AppPaths {
+            .map_or_else(|| data_dir.clone(), |dir| dir.join(APP_DIR));
+        Ok(Self {
             config_dir: xdg.config_dir().join(APP_DIR),
             data_dir,
             state_dir,

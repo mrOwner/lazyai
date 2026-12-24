@@ -16,7 +16,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
     match popup {
         Popup::AddProject(popup) => {
             let paths = &popup.candidates.paths;
-            let height = (paths.len() as u16).clamp(1, 12) + 4;
+            let height = lines(paths.len()).clamp(1, 12) + 4;
             let area = centered(frame.area(), 70, height);
             frame.render_widget(Clear, area);
             let title = if popup.candidates.from_recent {
@@ -41,7 +41,11 @@ pub fn draw(frame: &mut Frame, app: &App) {
             );
         }
         Popup::Confirm { title, message, .. } => {
-            let area = centered(frame.area(), 60, message.lines().count() as u16 + 4);
+            let area = centered(
+                frame.area(),
+                60,
+                lines(message.lines().count()).saturating_add(4),
+            );
             frame.render_widget(Clear, area);
             let text = format!("{message}\n\n[y] yes   [n] no");
             frame.render_widget(
@@ -54,7 +58,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
             );
         }
         Popup::ChooseEditor { names, selected } => {
-            let area = centered(frame.area(), 40, names.len() as u16 + 2);
+            let area = centered(frame.area(), 40, lines(names.len()).saturating_add(2));
             frame.render_widget(Clear, area);
             let items: Vec<ListItem> = names.iter().map(|n| ListItem::new(n.as_str())).collect();
             let mut state = ListState::default().with_selected(Some(*selected));
@@ -124,4 +128,8 @@ fn centered(area: Rect, width_percent: u16, height: u16) -> Rect {
         .flex(Flex::Center)
         .areas(vertical);
     rect
+}
+
+fn lines(count: usize) -> u16 {
+    u16::try_from(count).unwrap_or(u16::MAX)
 }

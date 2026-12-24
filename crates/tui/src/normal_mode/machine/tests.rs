@@ -173,9 +173,11 @@ fn search_jumps_and_n_repeats_with_wraparound() {
     let mut mode = mode_at(&["foo", "bar foo", "foo"], Pos::new(0, 0));
     assert_eq!(
         mode.feed(Token::SearchForward),
-        Effect::StartSearch { forward: true }
+        Effect::StartSearch {
+            direction: Direction::Forward
+        }
     );
-    assert!(mode.set_search(Search::new("foo", true)));
+    assert!(mode.set_search(Search::new("foo", Direction::Forward)));
     assert_eq!(mode.cursor(), Pos::new(1, 4));
     mode.feed(Token::NextMatch);
     assert_eq!(mode.cursor(), Pos::new(2, 0));
@@ -183,7 +185,7 @@ fn search_jumps_and_n_repeats_with_wraparound() {
     assert_eq!(mode.cursor(), Pos::new(0, 0));
     mode.feed(Token::PrevMatch);
     assert_eq!(mode.cursor(), Pos::new(2, 0));
-    assert!(!mode.set_search(Search::new("zzz", true)));
+    assert!(!mode.set_search(Search::new("zzz", Direction::Forward)));
 }
 
 #[test]
@@ -324,7 +326,7 @@ fn search_and_resize_are_observable() {
     let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
     let mut mode = mode_at(&lines, Pos::new(29, 0));
 
-    assert!(mode.set_search(Search::new("row 3", true)));
+    assert!(mode.set_search(Search::new("row 3", Direction::Forward)));
     assert_eq!(mode.search().map(|s| s.pattern.as_str()), Some("row 3"));
 
     mode.resize(4);

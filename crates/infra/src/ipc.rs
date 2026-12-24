@@ -25,7 +25,7 @@ struct WireMessage {
 }
 
 impl HookServer {
-    pub fn start(socket: PathBuf, sink: HookSink) -> Result<HookServer> {
+    pub fn start(socket: PathBuf, sink: HookSink) -> Result<Self> {
         if let Some(parent) = socket.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|err| DomainError::io(format!("creating {}", parent.display()), err))?;
@@ -48,7 +48,7 @@ impl HookServer {
                 }
             }
         });
-        Ok(HookServer { socket })
+        Ok(Self { socket })
     }
 
     pub fn socket(&self) -> &Path {

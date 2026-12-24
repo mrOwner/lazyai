@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::num::NonZeroU16;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use domain::ports::{History, InputModes, ProcessHost};
 use domain::{CommandSpec, DomainError, ProcessEvent, ProcessId, Result, Screen, TermSize};
@@ -42,7 +42,7 @@ impl PtyHost {
     fn processes(&self) -> MutexGuard<'_, HashMap<ProcessId, Process>> {
         self.processes
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     fn with_parser<T>(
@@ -51,9 +51,7 @@ impl PtyHost {
         read: impl FnOnce(&mut vt100::Parser) -> T,
     ) -> Option<T> {
         let parser = self.processes().get(&id)?.parser.clone();
-        let mut guard = parser
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut guard = parser.lock().unwrap_or_else(PoisonError::into_inner);
         Some(read(&mut guard))
     }
 }
@@ -130,7 +128,7 @@ impl ProcessHost for PtyHost {
         process
             .parser
             .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .unwrap_or_else(PoisonError::into_inner)
             .set_size(rows, cols);
         process
             .master
@@ -171,7 +169,10 @@ impl ProcessHost for PtyHost {
             let rows = shown.rows.len();
             shown.cursor = shown.cursor.and_then(|(row, col)| {
                 let row = usize::from(row) + shift;
-                (row < rows).then_some((row as u16, col))
+                u16::try_from(row)
+                    .ok()
+                    .filter(|_| row < rows)
+                    .map(|row| (row, col))
             });
             shown
         })
@@ -220,9 +221,7 @@ fn pump(
             Ok(0) | Err(_) => return,
             Ok(read) => {
                 let output = &buffer[..read];
-                let mut parser = parser
-                    .lock()
-                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                let mut parser = parser.lock().unwrap_or_else(PoisonError::into_inner);
                 let mut done = 0;
                 for (end, query) in queries::find(output) {
                     parser.process(&output[done..end]);

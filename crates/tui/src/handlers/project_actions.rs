@@ -1,5 +1,7 @@
+use std::path::Path;
+
 use domain::Project;
-use domain::ports::EditorLaunch;
+use domain::ports::{EditorLaunch, RepositoryBrowser};
 
 use crate::app::{App, Focus};
 use crate::normal_mode::link_target;
@@ -62,16 +64,14 @@ impl App {
         }
     }
 
-    pub(crate) fn open_repository(&mut self, merge_request: bool) {
-        let Some(project) = self.selected_project().cloned() else {
+    pub(crate) fn open_in_browser(
+        &mut self,
+        open: impl FnOnce(&dyn RepositoryBrowser, &Path) -> domain::Result<()>,
+    ) {
+        let Some(project) = self.selected_project() else {
             return;
         };
-        let result = if merge_request {
-            self.services.browser.open_merge_request(&project.path)
-        } else {
-            self.services.browser.open_repository(&project.path)
-        };
-        if let Err(error) = result {
+        if let Err(error) = open(self.services.browser.as_ref(), &project.path) {
             self.error(error);
         }
     }

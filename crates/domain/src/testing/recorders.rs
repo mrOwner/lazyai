@@ -7,9 +7,7 @@ use crate::ports::{
 };
 use crate::{CommandSpec, DomainError, Project, Result};
 
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|e| e.into_inner())
-}
+use super::lock;
 
 #[derive(Default)]
 pub struct MemoryProjects(Mutex<Vec<Project>>);

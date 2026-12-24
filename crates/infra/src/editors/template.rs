@@ -1,9 +1,11 @@
+use std::borrow::Cow;
+
 /// Values substituted into launcher templates.
 ///
 /// - `{cmd}` as a whole argument expands to the program and its arguments;
 /// - `{cmd_str}` is that command as one shell-quoted string;
 /// - `{cwd}` is the project path, `{cwd_q}` the same shell-quoted;
-/// - `{line}` is `cd {cwd_q} && {cmd_str}`, `{line_as}` the same escaped for an AppleScript string.
+/// - `{line}` is `cd {cwd_q} && {cmd_str}`, `{line_as}` the same escaped for an `AppleScript` string.
 #[derive(Debug, Clone)]
 pub struct TemplateContext {
     pub cmd: Vec<String>,
@@ -42,15 +44,12 @@ fn substitute<'a>(template: &str, value: impl Fn(&str) -> Option<&'a str>) -> St
         let known = after
             .find('}')
             .and_then(|close| Some((close, value(&after[..close])?)));
-        match known {
-            Some((close, replacement)) => {
-                out.push_str(replacement);
-                rest = &after[close + 1..];
-            }
-            None => {
-                out.push('{');
-                rest = after;
-            }
+        if let Some((close, replacement)) = known {
+            out.push_str(replacement);
+            rest = &after[close + 1..];
+        } else {
+            out.push('{');
+            rest = after;
         }
     }
     out.push_str(rest);
@@ -66,9 +65,10 @@ fn shell_join(words: &[String]) -> String {
 }
 
 fn shell_quote(word: &str) -> String {
-    shlex::try_quote(word)
-        .map(|quoted| quoted.into_owned())
-        .unwrap_or_else(|_| format!("'{}'", word.replace('\0', "").replace('\'', r"'\''")))
+    shlex::try_quote(word).map_or_else(
+        |_| format!("'{}'", word.replace('\0', "").replace('\'', r"'\''")),
+        Cow::into_owned,
+    )
 }
 
 #[cfg(test)]
@@ -83,7 +83,7 @@ mod tests {
     }
 
     fn strings(items: &[&str]) -> Vec<String> {
-        items.iter().map(|s| s.to_string()).collect()
+        items.iter().map(ToString::to_string).collect()
     }
 
     #[test]
