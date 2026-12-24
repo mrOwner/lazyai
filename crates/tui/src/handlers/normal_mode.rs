@@ -205,6 +205,8 @@ impl App {
                 }
             }
             Effect::StartJump => self.start_jump(),
+            Effect::Open(None) => self.info("nothing to open under the cursor"),
+            Effect::Open(Some(text)) => self.open_link(&text),
             Effect::ExitToInsert => self.normal = None,
             Effect::FocusLeft => {
                 self.normal = None;
@@ -291,6 +293,7 @@ fn token_for(command: NormalCommand) -> Token {
         C::PrevMatch => Token::PrevMatch,
         C::Hints => Token::Hint,
         C::Jump => Token::Jump,
+        C::Open => Token::Open,
         C::Cancel => Token::Cancel,
         C::Insert => Token::ExitToInsert,
         C::FocusLeft => Token::FocusLeft,

@@ -119,9 +119,10 @@ fn services(
         .with_git_ui(config.git_ui_spec()),
         layout: keyboard_layout(&config.keyboard_layout),
         browser: Arc::new(GitRepositoryBrowser::new(
-            opener,
+            opener.clone(),
             config.forge.hosts.clone(),
         )),
+        opener,
         clipboard: Arc::new(SystemClipboard::new()),
         branches: Arc::new(GitHeadReader),
         host,

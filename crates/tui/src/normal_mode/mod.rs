@@ -4,6 +4,7 @@
 mod grid;
 mod hints;
 mod jump;
+mod link;
 mod machine;
 mod motion;
 mod pos;
@@ -14,8 +15,9 @@ mod text_object;
 mod viewport;
 
 pub use grid::Grid;
-pub use hints::{Hint, find as find_hints};
+pub use hints::{Hint, find as find_hints, target_at};
 pub use jump::{JumpTarget, jump_targets};
+pub use link::link_target;
 pub use machine::{Effect, NormalMode, Token};
 pub use motion::{Motion, apply as apply_motion};
 pub use pos::Pos;

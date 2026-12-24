@@ -77,6 +77,7 @@ named_enum! {
         PrevMatch => "prev_match",
         Hints => "hints",
         Jump => "jump",
+        Open => "open",
         Cancel => "cancel",
         Insert => "insert",
         FocusLeft => "focus_left",

@@ -87,6 +87,17 @@ fn labels(count: usize, letters: &[char]) -> Vec<String> {
         .collect()
 }
 
+/// The copy target that covers `pos`, such as a URL or a path.
+pub fn target_at(grid: &Grid, pos: Pos) -> Option<String> {
+    if pos.row >= grid.row_count() {
+        return None;
+    }
+    row_targets(grid, pos.row)
+        .into_iter()
+        .find(|(start, text)| (start.col..start.col + text.chars().count()).contains(&pos.col))
+        .map(|(_, text)| text)
+}
+
 /// Copy targets in the given rows, labelled with letters of `alphabet`. Equal
 /// texts share a label; targets nearer the bottom get labels first.
 pub fn find(grid: &Grid, rows: Range<usize>, alphabet: &[char]) -> Vec<Hint> {

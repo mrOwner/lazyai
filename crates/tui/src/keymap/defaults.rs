@@ -77,6 +77,7 @@ pub const DEFAULTS: &[(Context, &str, &[&str])] = &[
     (Context::Normal, "prev_match", &["N"]),
     (Context::Normal, "hints", &["f"]),
     (Context::Normal, "jump", &["s"]),
+    (Context::Normal, "open", &["g x"]),
     (Context::Normal, "cancel", &["esc"]),
     (Context::Normal, "insert", &["i", "a"]),
     (Context::Normal, "focus_left", &["ctrl+h", "q"]),

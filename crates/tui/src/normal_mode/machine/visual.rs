@@ -38,6 +38,10 @@ impl NormalMode {
             Token::PrevMatch => self.repeat_match(true),
             Token::Hint => return self.finish(Effect::StartHints),
             Token::Jump => return self.start_jump(),
+            Token::Open => {
+                let text = selection.text(&self.grid).trim().to_string();
+                return self.finish(Effect::Open(Some(text).filter(|t| !t.is_empty())));
+            }
             Token::Cancel => return self.finish(Effect::None),
             Token::ExitToInsert => return self.finish(Effect::ExitToInsert),
             Token::FocusLeft => return self.finish(Effect::FocusLeft),

@@ -2,6 +2,7 @@ use domain::Project;
 use domain::ports::EditorLaunch;
 
 use crate::app::{App, Focus};
+use crate::normal_mode::link_target;
 use crate::popup::{Confirmed, Popup};
 use crate::ui::layout;
 
@@ -72,6 +73,15 @@ impl App {
         };
         if let Err(error) = result {
             self.error(error);
+        }
+    }
+
+    pub(crate) fn open_link(&mut self, text: &str) {
+        let dir = self.selected_project().map(|project| project.path.clone());
+        let target = link_target(text, dir.as_deref());
+        match self.services.opener.open(&target) {
+            Ok(()) => self.info(format!("opened {target}")),
+            Err(error) => self.error(error),
         }
     }
 

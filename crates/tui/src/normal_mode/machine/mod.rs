@@ -1,6 +1,6 @@
 use crate::normal_mode::{
     Grid, Motion, ObjectKind, Pos, Scope, Search, Selection, SelectionKind, Viewport, apply_motion,
-    find_next, select_object,
+    find_next, select_object, target_at,
 };
 
 mod search_jumps;
@@ -28,6 +28,7 @@ pub enum Token {
     PrevMatch,
     Hint,
     Jump,
+    Open,
     Cancel,
     ExitToInsert,
     FocusLeft,
@@ -42,6 +43,7 @@ pub enum Effect {
     StartSearch { forward: bool },
     StartHints,
     StartJump,
+    Open(Option<String>),
     ExitToInsert,
     FocusLeft,
 }
@@ -227,6 +229,7 @@ impl NormalMode {
             Token::PrevMatch => self.repeat_match(true),
             Token::Hint => return self.finish(Effect::StartHints),
             Token::Jump => return self.start_jump(),
+            Token::Open => return self.finish(Effect::Open(target_at(&self.grid, self.cursor))),
             Token::Cancel | Token::ExitToInsert => return self.finish(Effect::ExitToInsert),
             Token::FocusLeft => return self.finish(Effect::FocusLeft),
             Token::Inner | Token::Around | Token::Object(_) => {}

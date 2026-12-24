@@ -217,6 +217,7 @@
 # prev_match = "N"
 # hints = "f"
 # jump = "s"
+# open = "g x"
 # cancel = "esc"
 # insert = ["i", "a"]
 # focus_left = ["ctrl+h", "q"]

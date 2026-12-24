@@ -279,6 +279,7 @@ Default bindings:
 | `/` `?` `n` `N` | search |
 | `s` | jump: type text, then a label (`enter` = nearest match) |
 | `f` | hint mode |
+| `g x` | open the URL or path under the cursor (in visual mode: the selection) |
 | `i` / `esc` / `ctrl+space` | back to typing |
 | `ctrl+/` | toggle project terminal |
 | `ctrl+h` / `q` | focus the lists |

@@ -286,3 +286,36 @@ fn normal_mode_ends_when_the_session_exits() {
 
     assert!(h.app.normal.is_none());
 }
+
+#[test]
+fn gx_opens_the_path_under_the_cursor_relative_to_the_project() {
+    let (mut h, process) = in_normal_mode_of_a_talk();
+    h.press("g g j j w w");
+
+    h.press("g x");
+
+    assert_eq!(h.opener.opened(), ["/w/alpha/src/config.rs"]);
+    assert!(h.app.normal.is_some());
+    assert!(h.host.written(process).is_empty());
+}
+
+#[test]
+fn gx_on_plain_text_opens_nothing_and_says_so() {
+    let (mut h, _) = in_normal_mode_of_a_talk();
+    h.press("g g");
+
+    h.press("g x");
+
+    assert!(h.opener.opened().is_empty());
+    assert_eq!(h.flash(), "nothing to open under the cursor");
+}
+
+#[test]
+fn gx_in_visual_mode_opens_the_selection() {
+    let mut h = harness();
+    h.host.set_history(&["see https://example.com/a", "❯ "]);
+    h.open_new_talk();
+    h.press("ctrl+space g g w v $ g x");
+
+    assert_eq!(h.opener.opened(), ["https://example.com/a"]);
+}

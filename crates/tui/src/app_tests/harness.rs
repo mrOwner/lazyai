@@ -11,6 +11,7 @@ use domain::ports::{EditorPlacement, EditorSpec};
 use domain::testing::{
     FakeEditorLauncher, FakeHost, FakeProvider, FixedBranches, FixedRecent, IdentityDirectories,
     MemoryProjects, RecordingBrowser, RecordingClipboard, RecordingLayout, RecordingNotifier,
+    RecordingOpener,
 };
 use domain::{CommandSpec, HookMessage, ProcessEvent, ProcessId, ProviderId};
 use ratatui::crossterm::event::{Event, KeyEvent, KeyModifiers, MouseEvent, MouseEventKind};
@@ -32,6 +33,7 @@ pub struct Harness {
     pub notifier: Arc<RecordingNotifier>,
     pub clipboard: Arc<RecordingClipboard>,
     pub browser: Arc<RecordingBrowser>,
+    pub opener: Arc<RecordingOpener>,
     pub editors: Arc<FakeEditorLauncher>,
     pub layout: Arc<RecordingLayout>,
     pub branches: Arc<FixedBranches>,
@@ -51,6 +53,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
     let notifier = Arc::new(RecordingNotifier::default());
     let clipboard = Arc::new(RecordingClipboard::default());
     let browser = Arc::new(RecordingBrowser::default());
+    let opener = Arc::new(RecordingOpener::default());
     let editor_launcher = Arc::new(FakeEditorLauncher::default());
     let layout = Arc::new(RecordingLayout::starting_on("ru"));
     let branches = Arc::new(FixedBranches::default());
@@ -75,6 +78,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
             .with_git_ui(Config::default().git_ui_spec()),
         layout: LayoutService::new(Some(layout.clone()), "en".into()),
         browser: browser.clone(),
+        opener: opener.clone(),
         clipboard: clipboard.clone(),
         branches: branches.clone(),
         host: host.clone(),
@@ -94,6 +98,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         notifier,
         clipboard,
         browser,
+        opener,
         editors: editor_launcher,
         layout,
         branches,
