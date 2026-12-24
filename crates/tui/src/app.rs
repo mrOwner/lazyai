@@ -256,7 +256,7 @@ impl App {
         }
     }
 
-    fn shutdown(&mut self) {
+    fn shutdown(&self) {
         let running: Vec<ProcessId> = self
             .services
             .sessions

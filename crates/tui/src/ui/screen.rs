@@ -31,9 +31,9 @@ fn blank_rows_below(screen: &Screen) -> usize {
 }
 
 pub fn paint_rows<'a>(buffer: &mut Buffer, area: Rect, rows: impl Iterator<Item = &'a [Cell]>) {
-    for (y, row) in rows.take(area.height as usize).enumerate() {
-        for (x, cell) in row.iter().take(area.width as usize).enumerate() {
-            let position = Position::new(area.x + x as u16, area.y + y as u16);
+    for (y, row) in (area.top()..area.bottom()).zip(rows) {
+        for (x, cell) in (area.left()..area.right()).zip(row) {
+            let position = Position::new(x, y);
             if let Some(target) = buffer.cell_mut(position) {
                 target.set_symbol(if cell.text.is_empty() {
                     " "

@@ -4,6 +4,8 @@ use std::sync::Mutex;
 use crate::ports::{History, InputModes, ProcessHost};
 use crate::{Cell, CommandSpec, DomainError, ProcessId, Result, Screen, TermSize};
 
+use super::lock;
+
 #[derive(Default)]
 struct State {
     next: u64,
@@ -51,12 +53,12 @@ impl FakeHost {
 
     /// Text every hosted process shows in its history and screen.
     pub fn set_history(&self, lines: &[&str]) {
-        self.lock().history = lines.iter().map(|l| l.to_string()).collect();
+        self.lock().history = lines.iter().map(ToString::to_string).collect();
     }
 
     /// Lines scrolled off the top of the screen, oldest first.
     pub fn set_scrollback(&self, lines: &[&str]) {
-        self.lock().scrollback = lines.iter().map(|l| l.to_string()).collect();
+        self.lock().scrollback = lines.iter().map(ToString::to_string).collect();
     }
 
     pub fn set_modes(&self, modes: InputModes) {
@@ -64,7 +66,7 @@ impl FakeHost {
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(|e| e.into_inner())
+        lock(&self.state)
     }
 
     fn rows(&self) -> Vec<Vec<Cell>> {

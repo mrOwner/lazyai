@@ -14,13 +14,13 @@ impl TerminalKind {
     /// The `[launchers.<key>]` name of this terminal in the config.
     pub fn config_key(self) -> &'static str {
         match self {
-            TerminalKind::Tmux => "tmux",
-            TerminalKind::Kitty => "kitty",
-            TerminalKind::Wezterm => "wezterm",
-            TerminalKind::Ghostty => "ghostty",
-            TerminalKind::Iterm => "iterm",
-            TerminalKind::AppleTerminal => "apple_terminal",
-            TerminalKind::Alacritty => "alacritty",
+            Self::Tmux => "tmux",
+            Self::Kitty => "kitty",
+            Self::Wezterm => "wezterm",
+            Self::Ghostty => "ghostty",
+            Self::Iterm => "iterm",
+            Self::AppleTerminal => "apple_terminal",
+            Self::Alacritty => "alacritty",
         }
     }
 }

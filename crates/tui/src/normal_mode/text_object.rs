@@ -1,4 +1,4 @@
-use crate::normal_mode::motion::{CharClass, class_of};
+use crate::normal_mode::motion::{CharClass, WordKind, class_of};
 use crate::normal_mode::{Grid, Pos, Selection, SelectionKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -27,8 +27,8 @@ const BORDERS: [char; 6] = ['│', '┃', '▏', '▎', '▍', '▌'];
 
 pub fn select(grid: &Grid, pos: Pos, kind: ObjectKind, scope: Scope) -> Option<Selection> {
     match kind {
-        ObjectKind::Word => word(grid, pos, scope, false),
-        ObjectKind::BigWord => word(grid, pos, scope, true),
+        ObjectKind::Word => word(grid, pos, scope, WordKind::Word),
+        ObjectKind::BigWord => word(grid, pos, scope, WordKind::BigWord),
         ObjectKind::AnyQuote => any_quote(grid, pos, scope),
         ObjectKind::DoubleQuote => quote(grid, pos, '"', scope),
         ObjectKind::SingleQuote => quote(grid, pos, '\'', scope),
@@ -50,13 +50,13 @@ fn char_selection(row: usize, start: usize, end: usize) -> Selection {
     )
 }
 
-fn word(grid: &Grid, pos: Pos, scope: Scope, big: bool) -> Option<Selection> {
+fn word(grid: &Grid, pos: Pos, scope: Scope, kind: WordKind) -> Option<Selection> {
     let len = grid.row_len(pos.row);
     if pos.col >= len {
         return None;
     }
-    let class = class_of(grid, pos, big);
-    let same = |col: usize| class_of(grid, Pos::new(pos.row, col), big) == class;
+    let class = class_of(grid, pos, kind);
+    let same = |col: usize| class_of(grid, Pos::new(pos.row, col), kind) == class;
     let mut start = pos.col;
     while start > 0 && same(start - 1) {
         start -= 1;
@@ -66,7 +66,7 @@ fn word(grid: &Grid, pos: Pos, scope: Scope, big: bool) -> Option<Selection> {
         end += 1;
     }
     if scope == Scope::Around && class != CharClass::Blank {
-        let blank = |col: usize| class_of(grid, Pos::new(pos.row, col), big) == CharClass::Blank;
+        let blank = |col: usize| class_of(grid, Pos::new(pos.row, col), kind) == CharClass::Blank;
         let mut trailing = end;
         while trailing + 1 < len && blank(trailing + 1) {
             trailing += 1;

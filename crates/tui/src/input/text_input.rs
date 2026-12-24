@@ -85,8 +85,7 @@ impl TextInput {
         self.text
             .char_indices()
             .nth(chars)
-            .map(|(i, _)| i)
-            .unwrap_or(self.text.len())
+            .map_or(self.text.len(), |(i, _)| i)
     }
 }
 

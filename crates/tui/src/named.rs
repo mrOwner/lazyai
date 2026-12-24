@@ -13,8 +13,7 @@ pub trait Named: Sized + Clone + PartialEq + 'static {
         Self::ALL
             .iter()
             .find(|(_, v)| v == self)
-            .map(|(n, _)| *n)
-            .unwrap_or("?")
+            .map_or("?", |(n, _)| *n)
     }
 }
 

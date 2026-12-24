@@ -61,7 +61,7 @@ impl Directories for FsDirectories {
         };
         let show_hidden = prefix.starts_with('.');
         let mut candidates: Vec<String> = entries
-            .filter_map(|entry| entry.ok())
+            .filter_map(std::io::Result::ok)
             .filter(|entry| entry.path().is_dir())
             .filter_map(|entry| entry.file_name().into_string().ok())
             .filter(|name| name.starts_with(prefix) && (show_hidden || !name.starts_with('.')))
@@ -117,6 +117,6 @@ mod tests {
     fn tilde_followed_by_a_name_is_not_the_home_directory() {
         let (_dir, fs) = fixture();
         assert_eq!(fs.expand("~alpha"), PathBuf::from("~alpha"));
-        assert_eq!(fs.expand("~"), fs.home.clone().unwrap());
+        assert_eq!(fs.expand("~"), fs.home.unwrap());
     }
 }

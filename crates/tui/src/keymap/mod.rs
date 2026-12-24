@@ -27,13 +27,13 @@ pub struct Keymap {
 
 impl Keymap {
     pub fn defaults() -> Self {
-        let mut keymap = Keymap::default();
+        let mut keymap = Self::default();
         match KeyLayouts::from_config(&Config::default().layout_keys()) {
             Ok(layouts) => keymap.layouts = layouts,
             Err(errors) => unreachable!("built-in layout keys are invalid: {errors:?}"),
         }
         for (context, name, keys) in defaults::DEFAULTS {
-            let keys: Vec<String> = keys.iter().map(|k| k.to_string()).collect();
+            let keys: Vec<String> = keys.iter().map(ToString::to_string).collect();
             if let Err(error) = keymap.set(*context, name, &keys) {
                 unreachable!("built-in key binding is invalid: {error}");
             }
@@ -102,8 +102,7 @@ impl Keymap {
     pub fn normal(&self, context: Context, pressed: &[KeyChord]) -> Lookup<NormalCommand> {
         self.normal
             .get(context.name())
-            .map(|b| b.lookup(pressed))
-            .unwrap_or(Lookup::NoMatch)
+            .map_or(Lookup::NoMatch, |b| b.lookup(pressed))
     }
 
     pub fn action_keys(&self, context: Context, action: Action) -> Vec<String> {

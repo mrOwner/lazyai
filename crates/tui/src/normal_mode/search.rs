@@ -7,14 +7,36 @@ use crate::normal_mode::{Grid, Pos};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Search {
     pub pattern: String,
-    pub forward: bool,
+    pub direction: Direction,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    Forward,
+    Backward,
+}
+
+/// `Next` keeps the direction of the search, `Previous` goes against it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MatchStep {
+    Next,
+    Previous,
+}
+
+impl Direction {
+    pub fn reversed(self) -> Self {
+        match self {
+            Self::Forward => Self::Backward,
+            Self::Backward => Self::Forward,
+        }
+    }
 }
 
 impl Search {
-    pub fn new(pattern: impl Into<String>, forward: bool) -> Self {
+    pub fn new(pattern: impl Into<String>, direction: Direction) -> Self {
         Self {
             pattern: pattern.into(),
-            forward,
+            direction,
         }
     }
 
@@ -65,23 +87,28 @@ pub fn matches_in(grid: &Grid, rows: Range<usize>, search: &Search) -> Vec<(Pos,
         .collect()
 }
 
-/// The next match after `from` in the search direction (flipped by `reverse`), wrapping around.
-pub fn find_next(grid: &Grid, from: Pos, search: &Search, reverse: bool) -> Option<Pos> {
+/// The next match after `from`, one `step` along the search direction, wrapping around.
+pub fn find_next(grid: &Grid, from: Pos, search: &Search, step: MatchStep) -> Option<Pos> {
+    let direction = match step {
+        MatchStep::Next => search.direction,
+        MatchStep::Previous => search.direction.reversed(),
+    };
     let all: Vec<Pos> = matches_in(grid, 0..grid.row_count(), search)
         .into_iter()
         .map(|(pos, _)| pos)
         .collect();
-    if search.forward != reverse {
-        all.iter()
+    match direction {
+        Direction::Forward => all
+            .iter()
             .copied()
             .find(|&p| p > from)
-            .or(all.first().copied())
-    } else {
-        all.iter()
+            .or_else(|| all.first().copied()),
+        Direction::Backward => all
+            .iter()
             .rev()
             .copied()
             .find(|&p| p < from)
-            .or(all.last().copied())
+            .or_else(|| all.last().copied()),
     }
 }
 
@@ -95,7 +122,7 @@ mod tests {
 
     #[test]
     fn lowercase_pattern_matches_any_case() {
-        let found = matches_in(&grid(), 0..3, &Search::new("error", true));
+        let found = matches_in(&grid(), 0..3, &Search::new("error", Direction::Forward));
         let rows: Vec<_> = found.iter().map(|(p, _)| p.row).collect();
         assert_eq!(rows, [0, 1, 2]);
         assert_eq!(found[1], (Pos::new(1, 3), 5));
@@ -103,29 +130,34 @@ mod tests {
 
     #[test]
     fn uppercase_in_pattern_makes_it_case_sensitive() {
-        let found = matches_in(&grid(), 0..3, &Search::new("ERROR", true));
+        let found = matches_in(&grid(), 0..3, &Search::new("ERROR", Direction::Forward));
         assert_eq!(found, [(Pos::new(2, 0), 5)]);
     }
 
     #[test]
     fn find_next_wraps_in_both_directions() {
         let grid = grid();
-        let forward = Search::new("error", true);
+        let forward = Search::new("error", Direction::Forward);
         assert_eq!(
-            find_next(&grid, Pos::new(2, 0), &forward, false),
+            find_next(&grid, Pos::new(2, 0), &forward, MatchStep::Next),
             Some(Pos::new(0, 0))
         );
         assert_eq!(
-            find_next(&grid, Pos::new(0, 0), &forward, true),
+            find_next(&grid, Pos::new(0, 0), &forward, MatchStep::Previous),
             Some(Pos::new(2, 0))
         );
-        let backward = Search::new("error", false);
+        let backward = Search::new("error", Direction::Backward);
         assert_eq!(
-            find_next(&grid, Pos::new(1, 3), &backward, false),
+            find_next(&grid, Pos::new(1, 3), &backward, MatchStep::Next),
             Some(Pos::new(0, 0))
         );
         assert_eq!(
-            find_next(&grid, Pos::new(0, 0), &Search::new("zzz", true), false),
+            find_next(
+                &grid,
+                Pos::new(0, 0),
+                &Search::new("zzz", Direction::Forward),
+                MatchStep::Next
+            ),
             None
         );
     }

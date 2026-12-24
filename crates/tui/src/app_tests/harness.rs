@@ -2,7 +2,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use app::ProviderRegistry;
-use app::config::{Config, NotificationsConfig};
+use app::config::{Config, NotificationsConfig, ThemeConfig};
 use app::services::{
     EditorService, LayoutService, NotificationService, ProjectService, SessionService,
     ShellService, StatusTracker,
@@ -83,7 +83,7 @@ pub fn harness_with_editors(editors: Vec<EditorSpec>) -> Harness {
         branches: branches.clone(),
         host: host.clone(),
     };
-    let theme = Theme::from_config(&Default::default()).unwrap_or_else(|e| panic!("{e:?}"));
+    let theme = Theme::from_config(&ThemeConfig::default()).unwrap_or_else(|e| panic!("{e:?}"));
     let mut app = App::new(services, Keymap::defaults(), theme);
     app.areas = Areas {
         session: Rect::new(31, 1, 100, 30),

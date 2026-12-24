@@ -12,10 +12,10 @@ impl App {
                 self.popup = Some(Popup::Help {
                     context: self.current_context(),
                     scroll: 0,
-                })
+                });
             }
             Action::FocusNext | Action::FocusRight | Action::FocusPrev | Action::FocusLeft => {
-                self.cycle_list_focus()
+                self.cycle_list_focus();
             }
             Action::FocusProjects => self.set_focus(Focus::Projects),
             Action::FocusSessions => self.set_focus(Focus::Sessions),
@@ -31,8 +31,12 @@ impl App {
             Action::DeleteProject => self.confirm_delete_project(),
             Action::RemoteControl => self.toggle_remote_control(),
             Action::OpenEditor => self.choose_editor(),
-            Action::OpenRepository => self.open_repository(false),
-            Action::OpenMergeRequest => self.open_repository(true),
+            Action::OpenRepository => {
+                self.open_in_browser(|browser, path| browser.open_repository(path));
+            }
+            Action::OpenMergeRequest => {
+                self.open_in_browser(|browser, path| browser.open_merge_request(path));
+            }
             Action::OpenGitUi => self.open_git_ui(),
             Action::NewSession => self.new_session(),
             Action::DeleteSession => self.confirm_delete_session(),
@@ -110,9 +114,9 @@ impl App {
         match target {
             Focus::Projects => {
                 if end {
-                    self.projects.move_to_end()
+                    self.projects.move_to_end();
                 } else {
-                    self.projects.move_to_start()
+                    self.projects.move_to_start();
                 }
                 self.reload_sessions();
             }
@@ -150,16 +154,13 @@ impl App {
     }
 
     fn toggle_attention_filter(&mut self) {
-        match self.focus {
-            Focus::Sessions => {
-                self.sessions.attention_only = !self.sessions.attention_only;
-                self.refilter_sessions();
-            }
-            _ => {
-                self.projects.attention_only = !self.projects.attention_only;
-                self.refilter_projects();
-                self.reload_sessions();
-            }
+        if self.focus == Focus::Sessions {
+            self.sessions.attention_only = !self.sessions.attention_only;
+            self.refilter_sessions();
+        } else {
+            self.projects.attention_only = !self.projects.attention_only;
+            self.refilter_projects();
+            self.reload_sessions();
         }
     }
 

@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use domain::ports::{HookBridge, LaunchMode, LaunchRequest, SessionLauncher};
 use domain::{CommandSpec, DomainError, Result, SessionId};
 use serde_json::{Map, Value, json};
@@ -44,7 +46,7 @@ impl SessionLauncher for ClaudeLauncher {
 fn hook_settings(bridge: &HookBridge) -> Result<String> {
     let quote = |text: String| {
         shlex::try_quote(&text)
-            .map(|quoted| quoted.into_owned())
+            .map(Cow::into_owned)
             .map_err(|err| DomainError::External(format!("cannot quote {text}: {err}")))
     };
     let program = quote(bridge.program.to_string_lossy().into_owned())?;

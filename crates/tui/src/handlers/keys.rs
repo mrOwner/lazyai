@@ -118,16 +118,13 @@ impl App {
     }
 
     fn apply_query(&mut self, target: Focus, query: String) {
-        match target {
-            Focus::Projects => {
-                self.projects.query = query;
-                self.refilter_projects();
-                self.reload_sessions();
-            }
-            _ => {
-                self.sessions.query = query;
-                self.refilter_sessions();
-            }
+        if target == Focus::Projects {
+            self.projects.query = query;
+            self.refilter_projects();
+            self.reload_sessions();
+        } else {
+            self.sessions.query = query;
+            self.refilter_sessions();
         }
     }
 }

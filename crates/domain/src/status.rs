@@ -10,12 +10,12 @@ pub enum AgentStatus {
 
 impl AgentStatus {
     /// The status shown for a group of sessions: the one that most needs attention.
-    pub fn aggregate(statuses: impl IntoIterator<Item = AgentStatus>) -> AgentStatus {
+    pub fn aggregate(statuses: impl IntoIterator<Item = Self>) -> Self {
         statuses.into_iter().max().unwrap_or_default()
     }
 
     pub fn wants_attention(self) -> bool {
-        matches!(self, AgentStatus::Done | AgentStatus::NeedsInput)
+        matches!(self, Self::Done | Self::NeedsInput)
     }
 }
 

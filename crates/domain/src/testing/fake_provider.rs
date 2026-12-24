@@ -8,6 +8,8 @@ use crate::ports::{
 };
 use crate::{AgentStatus, CommandSpec, ProviderId, Result, Session, SessionId};
 
+use super::lock;
+
 /// A provider with stored sessions in memory. Hooks: event `start` → in progress,
 /// `stop` → done, `ask` → needs input, `idle` → idle; the payload is the session id.
 pub struct FakeProvider {
@@ -61,10 +63,6 @@ impl FakeProvider {
     }
 
     pub const TOGGLE: &'static [u8] = b"/toggle-remote\r";
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl AiProvider for FakeProvider {

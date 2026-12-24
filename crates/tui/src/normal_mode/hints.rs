@@ -78,7 +78,11 @@ fn row_targets(grid: &Grid, row: usize) -> Vec<(Pos, String)> {
 
 fn labels(count: usize, letters: &[char]) -> Vec<String> {
     if count <= letters.len() {
-        return letters.iter().take(count).map(|c| c.to_string()).collect();
+        return letters
+            .iter()
+            .take(count)
+            .map(ToString::to_string)
+            .collect();
     }
     letters
         .iter()

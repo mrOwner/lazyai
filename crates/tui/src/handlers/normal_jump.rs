@@ -2,6 +2,7 @@ use ratatui::crossterm::event::{KeyCode, KeyEvent};
 
 use crate::action::Action;
 use crate::app::App;
+use crate::input::TextInput;
 use crate::keymap::{KeyChord, KeyLayout, KeyLayouts};
 use crate::normal_mode::{Pos, jump_targets};
 use crate::normal_view::{JumpPicker, NormalView};
@@ -10,7 +11,7 @@ impl App {
     pub(super) fn start_jump(&mut self) {
         if let Some(view) = self.normal.as_mut() {
             view.jump = Some(JumpPicker {
-                input: Default::default(),
+                input: TextInput::default(),
                 targets: Vec::new(),
                 layout: KeyLayout::default(),
             });
@@ -31,15 +32,15 @@ impl App {
         let target = match action {
             Some(Action::Cancel) => None,
             Some(Action::Confirm) => picker.targets.first().map(|t| t.pos),
-            _ => match labelled(picker, key, self.keymap.layouts()) {
-                Some(pos) => Some(pos),
-                None => {
+            _ => {
+                let Some(pos) = labelled(picker, key, self.keymap.layouts()) else {
                     if picker.input.handle(key) {
                         refresh_targets(view, self.keymap.layouts());
                     }
                     return;
-                }
-            },
+                };
+                Some(pos)
+            }
         };
         view.jump = None;
         if let Some(pos) = target {

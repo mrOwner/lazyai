@@ -62,8 +62,8 @@ impl<T> FilteredList<T> {
         if self.visible.is_empty() {
             return;
         }
-        let last = self.visible.len() as isize - 1;
-        self.selected = (self.selected as isize + delta).clamp(0, last) as usize;
+        let last = self.visible.len() - 1;
+        self.selected = self.selected.saturating_add_signed(delta).min(last);
     }
 
     pub fn move_to_start(&mut self) {

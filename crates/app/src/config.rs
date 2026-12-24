@@ -4,7 +4,7 @@ use domain::ports::{EditorPlacement, EditorSpec};
 use serde::Deserialize;
 
 /// The user's `config.toml`. Every section is optional; missing values fall back to defaults.
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
     pub general: GeneralConfig,
@@ -23,7 +23,7 @@ pub struct Config {
     pub keys: BTreeMap<String, BTreeMap<String, KeyBinding>>,
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct GeneralConfig {
     pub default_provider: String,
@@ -37,13 +37,13 @@ impl Default for GeneralConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct SessionsConfig {
     pub remote_control_on_create: bool,
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct ProviderConfig {
     pub command: Option<String>,
@@ -52,7 +52,7 @@ pub struct ProviderConfig {
 
 /// Switches the system keyboard layout: `english` for keys that are commands, back to
 /// the layout you typed with whenever you type to the AI again.
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct KeyboardLayoutConfig {
     pub enabled: bool,
@@ -76,14 +76,14 @@ impl Default for KeyboardLayoutConfig {
 /// the n-th character of `typed` stands for the n-th character of `latin`.
 /// An ASCII character of `typed` stands for its Latin key only with ctrl or alt,
 /// since without them it is the same character in the Latin layout.
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct LayoutKeysConfig {
     pub typed: String,
     pub latin: String,
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct NotificationsConfig {
     pub enabled: bool,
@@ -101,13 +101,13 @@ impl Default for NotificationsConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct TerminalConfig {
     pub shell: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct EditorChoice {
     pub default: String,
@@ -121,7 +121,7 @@ impl Default for EditorChoice {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct EditorConfig {
     pub command: Vec<String>,
@@ -141,7 +141,7 @@ pub enum OpenIn {
 }
 
 /// The git UI opened with `g`: a terminal program, lazygit by default.
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct GitUiConfig {
     pub command: Vec<String>,
@@ -160,23 +160,23 @@ impl Default for GitUiConfig {
 impl OpenIn {
     fn placement(self) -> EditorPlacement {
         match self {
-            OpenIn::Tab => EditorPlacement::Tab,
-            OpenIn::Window => EditorPlacement::Window,
-            OpenIn::Embedded => EditorPlacement::Embedded,
+            Self::Tab => EditorPlacement::Tab,
+            Self::Window => EditorPlacement::Window,
+            Self::Embedded => EditorPlacement::Embedded,
         }
     }
 }
 
 /// Commands that open a program in a new tab or window of a terminal emulator.
 /// `{cmd}` expands to the program and its arguments, `{cwd}` to the project path.
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct LauncherConfig {
     pub tab: Vec<String>,
     pub window: Vec<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct ForgeConfig {
     pub hosts: BTreeMap<String, ForgeKind>,
@@ -189,7 +189,7 @@ pub enum ForgeKind {
     Gitlab,
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 pub struct ThemeConfig {
     pub active_border: String,
@@ -234,8 +234,8 @@ pub enum KeyBinding {
 impl KeyBinding {
     pub fn alternatives(&self) -> Vec<&str> {
         match self {
-            KeyBinding::One(key) => vec![key.as_str()],
-            KeyBinding::Many(keys) => keys.iter().map(String::as_str).collect(),
+            Self::One(key) => vec![key.as_str()],
+            Self::Many(keys) => keys.iter().map(String::as_str).collect(),
         }
     }
 }

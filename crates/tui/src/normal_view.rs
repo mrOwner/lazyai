@@ -4,7 +4,7 @@ use domain::ports::History;
 use crate::app::Focus;
 use crate::input::TextInput;
 use crate::keymap::{KeyChord, KeyLayout};
-use crate::normal_mode::{Grid, Hint, JumpTarget, LABELS, NormalMode};
+use crate::normal_mode::{Direction, Grid, Hint, JumpTarget, LABELS, NormalMode};
 
 /// Normal mode over a frozen snapshot of the history of the process shown in `pane`.
 pub struct NormalView {
@@ -23,7 +23,7 @@ pub struct NormalView {
 
 pub struct SearchPrompt {
     pub input: TextInput,
-    pub forward: bool,
+    pub direction: Direction,
 }
 
 pub struct JumpPicker {

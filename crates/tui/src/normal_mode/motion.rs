@@ -29,7 +29,10 @@ pub enum Motion {
 impl Motion {
     /// Motions that move by whole lines, so an operator over them takes whole lines.
     pub fn is_linewise(self) -> bool {
-        use Motion::*;
+        use Motion::{
+            Bottom, Down, HalfPageDown, HalfPageUp, PageDown, PageUp, ScreenBottom, ScreenMiddle,
+            ScreenTop, Top, Up,
+        };
         matches!(
             self,
             Up | Down
@@ -47,7 +50,7 @@ impl Motion {
 
     /// Motions whose target cell is part of the range an operator acts on.
     pub fn is_inclusive(self) -> bool {
-        matches!(self, Motion::WordEnd | Motion::LineEnd)
+        matches!(self, Self::WordEnd | Self::LineEnd)
     }
 }
 
@@ -59,13 +62,19 @@ pub(crate) enum CharClass {
     Punct,
 }
 
-pub(crate) fn class_of(grid: &Grid, pos: Pos, big: bool) -> CharClass {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum WordKind {
+    Word,
+    BigWord,
+}
+
+pub(crate) fn class_of(grid: &Grid, pos: Pos, kind: WordKind) -> CharClass {
     if grid.is_blank(pos.row) {
         return CharClass::EmptyLine;
     }
     match grid.char_at(pos) {
         ' ' | '\t' => CharClass::Blank,
-        _ if big => CharClass::Word,
+        _ if kind == WordKind::BigWord => CharClass::Word,
         c if c.is_alphanumeric() || c == '_' || c == CONTINUATION => CharClass::Word,
         _ => CharClass::Punct,
     }
@@ -91,10 +100,10 @@ pub fn apply(grid: &Grid, pos: Pos, motion: Motion, viewport: Viewport) -> Pos {
         }
         Motion::Up => to_row(pos.row.saturating_sub(1)),
         Motion::Down => to_row(pos.row + 1),
-        Motion::WordForward => word_forward(grid, pos, false),
-        Motion::BigWordForward => word_forward(grid, pos, true),
-        Motion::WordBackward => word_backward(grid, pos, false),
-        Motion::BigWordBackward => word_backward(grid, pos, true),
+        Motion::WordForward => word_forward(grid, pos, WordKind::Word),
+        Motion::BigWordForward => word_forward(grid, pos, WordKind::BigWord),
+        Motion::WordBackward => word_backward(grid, pos, WordKind::Word),
+        Motion::BigWordBackward => word_backward(grid, pos, WordKind::BigWord),
         Motion::WordEnd => word_end(grid, pos),
         Motion::LineStart => Pos::new(pos.row, 0),
         Motion::FirstNonBlank => first_non_blank(pos.row),
@@ -111,19 +120,19 @@ pub fn apply(grid: &Grid, pos: Pos, motion: Motion, viewport: Viewport) -> Pos {
     }
 }
 
-fn word_forward(grid: &Grid, start: Pos, big: bool) -> Pos {
-    let start_class = class_of(grid, start, big);
+fn word_forward(grid: &Grid, start: Pos, kind: WordKind) -> Pos {
+    let start_class = class_of(grid, start, kind);
     let mut pos = start;
     loop {
         let Some(next) = grid.next_pos(pos) else {
             return pos;
         };
         pos = next;
-        if next.row != start.row || class_of(grid, next, big) != start_class {
+        if next.row != start.row || class_of(grid, next, kind) != start_class {
             break;
         }
     }
-    while class_of(grid, pos, big) == CharClass::Blank {
+    while class_of(grid, pos, kind) == CharClass::Blank {
         match grid.next_pos(pos) {
             Some(next) => pos = next,
             None => return pos,
@@ -132,19 +141,19 @@ fn word_forward(grid: &Grid, start: Pos, big: bool) -> Pos {
     pos
 }
 
-fn word_backward(grid: &Grid, start: Pos, big: bool) -> Pos {
+fn word_backward(grid: &Grid, start: Pos, kind: WordKind) -> Pos {
     let Some(mut pos) = grid.prev_pos(start) else {
         return start;
     };
-    while class_of(grid, pos, big) == CharClass::Blank {
+    while class_of(grid, pos, kind) == CharClass::Blank {
         match grid.prev_pos(pos) {
             Some(prev) => pos = prev,
             None => return pos,
         }
     }
-    let class = class_of(grid, pos, big);
+    let class = class_of(grid, pos, kind);
     while let Some(prev) = grid.prev_pos(pos) {
-        if prev.row != pos.row || class_of(grid, prev, big) != class {
+        if prev.row != pos.row || class_of(grid, prev, kind) != class {
             break;
         }
         pos = prev;
@@ -157,7 +166,7 @@ fn word_end(grid: &Grid, start: Pos) -> Pos {
         return start;
     };
     while matches!(
-        class_of(grid, pos, false),
+        class_of(grid, pos, WordKind::Word),
         CharClass::Blank | CharClass::EmptyLine
     ) {
         match grid.next_pos(pos) {
@@ -165,9 +174,9 @@ fn word_end(grid: &Grid, start: Pos) -> Pos {
             None => return pos,
         }
     }
-    let class = class_of(grid, pos, false);
+    let class = class_of(grid, pos, WordKind::Word);
     while let Some(next) = grid.next_pos(pos) {
-        if next.row != pos.row || class_of(grid, next, false) != class {
+        if next.row != pos.row || class_of(grid, next, WordKind::Word) != class {
             break;
         }
         pos = next;

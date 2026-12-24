@@ -1,4 +1,7 @@
-use super::*;
+use super::{
+    Direction, Effect, MatchStep, Mode, NormalMode, Operator, Pos, Scope, Selection, SelectionKind,
+    Token, select_object,
+};
 
 impl NormalMode {
     pub(super) fn feed_visual(&mut self, token: Token, kind: SelectionKind, anchor: Pos) -> Effect {
@@ -32,10 +35,10 @@ impl NormalMode {
                     scope: Scope::Around,
                 }
             }
-            Token::SearchForward => return self.start_search(true),
-            Token::SearchBackward => return self.start_search(false),
-            Token::NextMatch => self.repeat_match(false),
-            Token::PrevMatch => self.repeat_match(true),
+            Token::SearchForward => return self.start_search(Direction::Forward),
+            Token::SearchBackward => return self.start_search(Direction::Backward),
+            Token::NextMatch => self.repeat_match(MatchStep::Next),
+            Token::PrevMatch => self.repeat_match(MatchStep::Previous),
             Token::Hint => return self.finish(Effect::StartHints),
             Token::Jump => return self.start_jump(),
             Token::Open => {
