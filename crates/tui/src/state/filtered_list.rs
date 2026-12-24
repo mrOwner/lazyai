@@ -79,10 +79,6 @@ impl<T> FilteredList<T> {
             self.selected = position;
         }
     }
-
-    pub fn is_filtered(&self) -> bool {
-        !self.query.is_empty() || self.attention_only
-    }
 }
 
 /// Case-insensitive subsequence match, like fuzzy finders.
@@ -115,6 +111,28 @@ mod tests {
 
         assert_eq!(list.selected(), Some(&"gamma"));
         assert_eq!(list.visible().count(), 2);
+    }
+
+    #[test]
+    fn selected_position_is_none_without_visible_items() {
+        let mut list = FilteredList::default();
+        assert_eq!(list.selected_position(), None);
+
+        list.replace(vec!["alpha", "beta"], |a, b| a == b);
+        list.refilter(|_| false);
+
+        assert_eq!(list.selected_position(), None);
+    }
+
+    #[test]
+    fn selected_position_follows_the_cursor_among_visible_items() {
+        let mut list = FilteredList::default();
+        list.replace(vec!["alpha", "beta", "gamma"], |a, b| a == b);
+        assert_eq!(list.selected_position(), Some(0));
+
+        list.move_by(2);
+
+        assert_eq!(list.selected_position(), Some(2));
     }
 
     #[test]
