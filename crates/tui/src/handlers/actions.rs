@@ -84,7 +84,7 @@ impl App {
         }
     }
 
-    fn focus_session(&mut self) {
+    pub(crate) fn focus_session(&mut self) {
         if let Some(previewed) = self.previewed_session().cloned() {
             self.sessions.select_where(|e| e.session.id == previewed.id);
             self.open_session(&previewed);

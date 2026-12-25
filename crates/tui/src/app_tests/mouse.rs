@@ -99,3 +99,21 @@ fn wheel_in_an_embedded_editor_sends_arrows() {
 
     assert_eq!(h.host.written(editor), b"\x1b[A\x1b[B".to_vec());
 }
+
+#[test]
+fn wheel_over_a_previewed_session_scrolls_that_session() {
+    let mut h = harness();
+    let lines: Vec<String> = (0..40).map(|n| format!("line {n}")).collect();
+    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+    h.host.set_history(&lines);
+    let new_talk = h.open_new_talk();
+    h.press("ctrl+space q j enter");
+    h.press("ctrl+space q k");
+    let (x, y) = OVER_SESSION;
+
+    h.wheel(ScrollUp, x, y);
+
+    assert_eq!(h.active_process(), new_talk);
+    assert_eq!(h.app.normal.as_ref().unwrap().process, new_talk);
+    assert_eq!(top(&h), 7);
+}

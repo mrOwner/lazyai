@@ -36,7 +36,11 @@ impl App {
             if !up || self.process_in(pane).is_none() {
                 return;
             }
-            self.set_focus(pane);
+            if pane == Focus::Session {
+                self.focus_session();
+            } else {
+                self.set_focus(pane);
+            }
             self.enter_normal_mode();
             if let Some(view) = self.normal.as_mut() {
                 view.leaves_at_bottom = true;
@@ -55,7 +59,7 @@ impl App {
     fn process_in(&self, pane: Focus) -> Option<domain::ProcessId> {
         match pane {
             Focus::Terminal => self.terminal_process(),
-            _ => self.active_process(),
+            _ => self.shown_process(),
         }
     }
 }
